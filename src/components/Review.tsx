@@ -1,0 +1,94 @@
+import { useMemo, useState } from 'react'
+import type { CheckResult } from '../lib/check'
+import { checkWord, shuffle } from '../lib/exercises'
+import { dueIds, dueLabel, gradeFor, review } from '../lib/srs'
+import { recordAnswer } from '../lib/stats'
+import { allWords } from '../lib/words'
+import { AnswerInput } from './AnswerInput'
+import { Feedback } from './Feedback'
+
+/** Every word that is due today, across all units: read the English, type the Danish. */
+export function Review({ onExit }: { onExit: () => void }) {
+  const queue = useMemo(() => {
+    const all = allWords()
+    const due = new Set(dueIds(all.map((w) => w.id)))
+    return shuffle(all.filter((w) => due.has(w.id)))
+  }, [])
+  const [index, setIndex] = useState(0)
+  const [input, setInput] = useState('')
+  const [result, setResult] = useState<CheckResult | null>(null)
+  const [nextInfo, setNextInfo] = useState('')
+
+  if (queue.length === 0) {
+    return (
+      <section className="card">
+        <h2>Nothing to review 🎉</h2>
+        <p>All your words are up to date. Practise a unit to add new words to your reviews.</p>
+        <button className="primary" onClick={onExit}>
+          Back
+        </button>
+      </section>
+    )
+  }
+
+  if (index >= queue.length) {
+    return (
+      <section className="card">
+        <h2>Review done! 💪</h2>
+        <p>You went through {queue.length} words. See you tomorrow.</p>
+        <button className="primary" onClick={onExit}>
+          Back
+        </button>
+      </section>
+    )
+  }
+
+  const { id, word } = queue[index]
+
+  const submit = () => {
+    if (result || !input.trim()) return
+    const res = checkWord(input, word)
+    setResult(res)
+    recordAnswer(res.verdict === 'correct')
+    const card = review(id, gradeFor(res.verdict))
+    setNextInfo(`Comes back ${dueLabel(card)}.`)
+  }
+
+  const next = () => {
+    setIndex((i) => i + 1)
+    setInput('')
+    setResult(null)
+  }
+
+  return (
+    <section className="card practice">
+      <div className="row space">
+        <h2>Review</h2>
+        <span className="pill">
+          {index + 1} / {queue.length}
+        </span>
+      </div>
+      <p className="instruction">{word.gender ? 'Write in Danish, with en or et' : 'Write in Danish'}</p>
+      <p className="prompt">{word.en}</p>
+
+      <AnswerInput value={input} onChange={setInput} onSubmit={result ? next : submit} disabled={!!result} />
+
+      {result ? (
+        <>
+          <Feedback result={result} extra={[word.note, nextInfo].filter(Boolean).join(' · ')} speakText={result.expected} />
+          <button className="primary next" onClick={next} autoFocus>
+            Next
+          </button>
+        </>
+      ) : (
+        <button className="primary next" onClick={submit} disabled={!input.trim()}>
+          Check
+        </button>
+      )}
+
+      <button className="link-btn back" onClick={onExit}>
+        ← Back
+      </button>
+    </section>
+  )
+}

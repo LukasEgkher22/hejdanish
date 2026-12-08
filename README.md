@@ -1,0 +1,61 @@
+# Hej Danish 🇩🇰
+
+A smart Danish trainer for beginners (A1–A2). It mixes short daily exercises with spaced repetition, so the words you struggle with come back more often and the ones you know well get out of the way.
+
+I built it because I'm learning Danish myself and wanted something that checks my answers properly, including the tricky parts like Danish numbers and en/et.
+
+## Features
+
+- **10 units** on everyday topics: greetings, numbers, family, food, home, time, the city, work, free time and weather. Each unit has vocabulary, a short grammar focus and fill-in-the-gap sentences.
+- **Generated content in every unit**, so sessions don't repeat: structure drills with new words, names and numbers each time (*min/mit/mine*, *en/et*, the definite form, plurals, past vs. present tense, *kold/koldt/kolde* …) and a short story at the end (a café visit, an apartment, a weekly schedule, directions, a weather forecast …) with questions you have to think about.
+- **Everything is typed, nothing is multiple choice**, so you have to recall the word instead of ruling options out:
+  - write the Danish word for an English one (nouns with *en*/*et*),
+  - fill in the gap in a Danish sentence,
+  - answer a Danish question in Danish, e.g. *I dag er det torsdag. Hvad dag er det i morgen?* Some are written per unit, others are generated (days, months, clock times, sums, seasons).
+- **Forgiving answer checking**: ignores case and punctuation, points out a missing or wrong *en*/*et*, recognises `ae/oe/aa` instead of `æ/ø/å` and single typos and explains what was off.
+- **Spaced repetition** with [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), the algorithm used by Anki. Every answer updates when a word is due again.
+- **Numbers trainer** that generates any number from 0 to 9999, years and ordinals (1st–31st), or a mix of all of them, and checks the Danish spelling, including the twenty-based tens like *halvtreds* and *halvfems*. The numbers unit generates its exercises too, so it never repeats itself.
+- **Audio** to hear the correct answer, using the browser's built-in Danish speech synthesis.
+- **Progress** (streak, words learned, accuracy) saved in the browser.
+
+## Tech
+
+- React 19 + TypeScript, built with Vite
+- `ts-fsrs` for scheduling reviews
+- Vitest for unit tests of the number generator and answer checker
+- No backend yet: everything runs in the browser and is stored in `localStorage`
+
+## Getting started
+
+```bash
+npm install
+npm run dev      # start the app on http://localhost:5173
+npm test         # run the unit tests (scripts/test.mjs works around a Windows drive-letter issue in Vitest)
+npm run build    # production build in dist/
+```
+
+For good pronunciation, install a Danish voice on your device (Windows: Settings → Time & language → Speech → Add voices → Dansk).
+
+## Project structure
+
+```
+src/
+  data/        units and vocabulary (original content)
+  lib/
+    numbers.ts   Danish number words, 0–9999 and years
+    check.ts     answer checking and feedback
+    srs.ts       spaced repetition (FSRS)
+    exercises.ts builds a practice session from a unit
+    questions.ts picks questions and drills for a session
+    numberExercises.ts generated numbers for the trainer
+    content/     generated content per unit: structure drills, questions and a short story
+    speech.ts    text-to-speech
+  components/  screens: home, unit, practice, review, numbers trainer
+```
+
+## Roadmap
+
+- [x] v1: units, exercises, spaced repetition, numbers trainer, audio
+- [ ] v2: AI tutor (Python + FastAPI backend with the Claude API) that corrects free-text sentences and generates new exercises
+- [ ] v3: progress dashboard (weak words and grammar topics) and speaking practice with speech recognition
+- [ ] Deploy to GitHub Pages

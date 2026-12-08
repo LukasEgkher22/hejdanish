@@ -1,0 +1,155 @@
+// Builds a practice session from a unit. Every exercise is answered by typing Danish:
+// no multiple choice, so you have to recall the word instead of ruling options out.
+
+import type { Unit, Word } from '../data/types'
+import { wordId } from '../data/units'
+import { checkAnswer, normalize, type CheckResult } from './check'
+import { CONTENT } from './content'
+import { randomBeginnerItem, type NumberItem } from './numberExercises'
+import { unitDrills, unitQuestions } from './questions'
+import { shuffled } from './random'
+import { getCard } from './srs'
+
+export type Exercise =
+  /** English word → write the Danish word (nouns with en/et). */
+  | { kind: 'toDanish'; wordId: string; word: Word }
+  /** Danish sentence with a gap. */
+  | { kind: 'cloze'; text: string; hint?: string; en: string; answers: string[] }
+  /**
+   * A question in Danish, answered in Danish. Story questions carry the story text, and
+   * `almost` lists answers that are not wrong but not precise enough (e.g. "tante" for "moster").
+   */
+  | {
+      kind: 'question'
+      q: string
+      en: string
+      answers: string[]
+      almost?: { answers: string[]; hint: string }
+      story?: { da: string[]; en: string[] }
+    }
+  /** A number or ordinal shown in digits → write it in Danish. */
+  | { kind: 'number'; item: NumberItem; answers: string[] }
+
+export function shuffle<T>(items: T[]): T[] {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy
+}
+
+/** The Danish form we expect: nouns with their article, e.g. "et æble". */
+export function expectedDanish(word: Word): string {
+  return word.gender ? `${word.gender} ${word.da}` : word.da
+}
+
+/**
+ * Checks a word typed in Danish. Nouns need the right article (en/et), since that is
+ * what you have to learn together with the word. Verbs are accepted with or without "at".
+ */
+export function checkWord(input: string, word: Word): CheckResult {
+  const expected = expectedDanish(word)
+  if (!word.gender) {
+    const answers = [word.da, ...(word.alt ?? [])]
+    if (word.da.startsWith('at ')) answers.push(word.da.slice(3))
+    const result = checkAnswer(input, answers)
+    // Job titles go without an article ("Jeg er lærer"), so "en lærer" is almost right.
+    const bare = normalize(input).replace(/^(en|et) /, '')
+    if (result.verdict === 'wrong' && bare !== normalize(input) && checkAnswer(bare, answers).verdict === 'correct') {
+      return { verdict: 'almost', expected, hint: `Right word, but without the article: ${word.da}.` }
+    }
+    return result
+  }
+
+  // Look at the article first: "en æble" is a wrong article, not a typo.
+  const given = normalize(input)
+  const other = word.gender === 'en' ? 'et' : 'en'
+  const bare = given.replace(/^(en|et) /, '')
+  const forms = [word.da, ...(word.alt ?? [])]
+  if (checkAnswer(bare, forms).verdict !== 'wrong') {
+    if (given.startsWith(`${other} `)) {
+      return { verdict: 'wrong', expected, hint: `${word.da} is an ${word.gender}-word.` }
+    }
+    if (bare === given) {
+      return { verdict: 'almost', expected, hint: `Right word. Learn it with its article: ${expected}.` }
+    }
+  }
+  return checkAnswer(input, [expected, ...(word.alt ?? []).map((a) => `${word.gender} ${a}`)])
+}
+
+/** Words the learner struggles with come first, new words next, easy ones last. */
+function priority(unitId: string, word: Word): number {
+  const card = getCard(wordId(unitId, word.da))
+  if (!card) return 1
+  return card.lapses * 2 + (card.difficulty ?? 0) / 5 + 1.5
+}
+
+/**
+ * How a session is put together. Units with generated content get structure drills (new words
+ * and names every time) and end with a story; the numbers unit adds number exercises instead.
+ */
+interface Plan {
+  words: number
+  cloze: number
+  questions: number
+  drills: number
+  numbers: number
+  storyQuestions: number
+}
+
+function planFor(unit: Unit): Plan {
+  const content = CONTENT[unit.id]
+  if (!content) return { words: 6, cloze: 3, questions: 3, drills: 0, numbers: 0, storyQuestions: 0 }
+  if (unit.id === 'tal') return { words: 3, cloze: 1, questions: 3, drills: 2, numbers: 3, storyQuestions: 0 }
+  return {
+    words: content.sessionWords ?? 4,
+    cloze: 1,
+    questions: content.questions ? 2 : 1,
+    drills: 3,
+    numbers: 0,
+    storyQuestions: content.story ? 4 : 0,
+  }
+}
+
+function numberExercises(count: number): Exercise[] {
+  const seen = new Set<string>()
+  const exercises: Exercise[] = []
+  while (exercises.length < count) {
+    const item = randomBeginnerItem()
+    if (seen.has(item.display)) continue
+    seen.add(item.display)
+    exercises.push({ kind: 'number', item, answers: item.answers })
+  }
+  return exercises
+}
+
+export function buildSession(unit: Unit): Exercise[] {
+  const plan = planFor(unit)
+
+  const ranked = [...unit.words].sort((a, b) => priority(unit.id, b) - priority(unit.id, a) + (Math.random() - 0.5))
+  const exercises: Exercise[] = ranked
+    .slice(0, plan.words)
+    .map((word) => ({ kind: 'toDanish', wordId: wordId(unit.id, word.da), word }))
+
+  for (const c of shuffle(unit.cloze).slice(0, plan.cloze)) {
+    exercises.push({ kind: 'cloze', text: c.text, hint: c.hint, en: c.en, answers: c.answers })
+  }
+  for (const c of unitDrills(unit, plan.drills)) exercises.push({ kind: 'cloze', ...c })
+  exercises.push(...numberExercises(plan.numbers))
+  for (const q of unitQuestions(unit, plan.questions)) {
+    exercises.push({ kind: 'question', q: q.q, en: q.en, answers: q.answers, almost: q.almost })
+  }
+
+  // The story comes last and its questions stay together, so you read it once.
+  const story: Exercise[] = []
+  const makeStory = CONTENT[unit.id]?.story
+  if (makeStory && plan.storyQuestions) {
+    const s = makeStory()
+    for (const q of shuffled(s.questions).slice(0, plan.storyQuestions)) {
+      story.push({ kind: 'question', ...q, story: { da: s.da, en: s.en } })
+    }
+  }
+
+  return [...shuffle(exercises), ...story]
+}

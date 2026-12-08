@@ -1,0 +1,51 @@
+export type Gender = 'en' | 'et'
+
+export interface Word {
+  /** Danish word or short phrase, without the article. */
+  da: string
+  /** English meaning. Several meanings are separated with " / ". */
+  en: string
+  /** Article for nouns: "en" or "et". Left out for verbs, phrases and plurals. */
+  gender?: Gender
+  /** Optional extra info, e.g. an irregular plural. */
+  note?: string
+  /** Other accepted spellings or synonyms, e.g. "jordemor" for "jordemoder". */
+  alt?: string[]
+}
+
+export interface Cloze {
+  /** Danish sentence with ___ where the missing word goes. */
+  text: string
+  /** Accepted answers; the first one is shown as the solution. */
+  answers: string[]
+  /** English translation of the full sentence. */
+  en: string
+  /** Optional hint shown next to the gap, e.g. "(the apple)". */
+  hint?: string
+}
+
+/** A question in Danish that is answered in Danish. */
+export interface Question {
+  /** The question, in Danish. */
+  q: string
+  /** Accepted answers; the first one is shown as the solution. */
+  answers: string[]
+  /** English translation of the question, shown on request. */
+  en: string
+}
+
+export interface Unit {
+  id: string
+  title: string
+  titleEn: string
+  level: 'A1' | 'A2'
+  emoji: string
+  grammar: {
+    title: string
+    points: string[]
+  }
+  words: Word[]
+  cloze: Cloze[]
+  /** Danish questions to answer in Danish. Some units also get generated ones (see lib/questions.ts). */
+  questions: Question[]
+}
