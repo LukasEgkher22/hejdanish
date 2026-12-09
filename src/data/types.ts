@@ -34,6 +34,14 @@ export interface Question {
   en: string
 }
 
+/** Reference material to read before practising: a heading, a short text and/or a table. */
+export interface LearnBlock {
+  title: string
+  text?: string
+  /** First row is the header. */
+  table?: string[][]
+}
+
 export interface Unit {
   id: string
   /** Course book the unit follows, e.g. "Danish to Go 1". Units without one are the general path. */
@@ -42,6 +50,10 @@ export interface Unit {
   titleEn: string
   level: 'A1' | 'A2'
   emoji: string
+  /** One or two sentences shown at the top: what this unit is about and what you will practise. */
+  intro?: string
+  /** Extra tables and lists to read first (shown with the grammar). */
+  learn?: LearnBlock[]
   grammar: {
     title: string
     points: string[]

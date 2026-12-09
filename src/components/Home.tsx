@@ -18,9 +18,10 @@ interface Props {
   onOpenUnit: (id: string) => void
   onReview: () => void
   onNumbers: () => void
+  onVerbs: () => void
 }
 
-export function Home({ onOpenUnit, onReview, onNumbers }: Props) {
+export function Home({ onOpenUnit, onReview, onNumbers, onVerbs }: Props) {
   const words = allWords()
   const due = dueIds(words.map((w) => w.id)).length
   const learned = words.filter((w) => isLearned(w.id)).length
@@ -51,6 +52,7 @@ export function Home({ onOpenUnit, onReview, onNumbers }: Props) {
           {due > 0 ? `Review ${due} word${due === 1 ? '' : 's'}` : 'No reviews due'}
         </button>
         <button onClick={onNumbers}>🔢 Numbers trainer</button>
+        <button onClick={onVerbs}>🔁 Verb trainer</button>
       </section>
 
       {!hasDanishVoice() && (

@@ -1,7 +1,5 @@
 import type { Unit } from '../data/types'
-import { wordId } from '../data/units'
-import { getCard, isLearned } from '../lib/srs'
-import { SpeakButton } from './Speak'
+import { GrammarCard, WordList } from './UnitReference'
 
 interface Props {
   unit: Unit
@@ -27,45 +25,29 @@ export function UnitView({ unit, onPractice, onBack }: Props) {
         </div>
       </header>
 
-      <button className="primary wide" onClick={onPractice}>
-        Start practice
-      </button>
+      {unit.intro && <p className="unit-intro">{unit.intro}</p>}
 
-      <div className="card">
-        <h3>{unit.grammar.title}</h3>
-        <ul className="grammar">
-          {unit.grammar.points.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
+      <div className="unit-steps">
+        <a className="button" href="#learn">
+          📖 1. Read first
+        </a>
+        <button className="primary" onClick={onPractice}>
+          ✍️ 2. Start practice
+        </button>
+      </div>
+
+      <div id="learn">
+        <GrammarCard unit={unit} />
       </div>
 
       <div className="card">
         <h3>Words</h3>
-        <ul className="words">
-          {unit.words.map((w) => {
-            const id = wordId(unit.id, w.da)
-            const shown = w.gender ? `${w.gender} ${w.da}` : w.da
-            const status = isLearned(id) ? 'learned' : getCard(id) ? 'learning' : 'new'
-            return (
-              <li key={w.da}>
-                <span className={`dot ${status}`} title={status} />
-                <span className="da" lang="da">
-                  {shown}
-                </span>
-                <span className="en">
-                  {w.en}
-                  {w.note && <small> · {w.note}</small>}
-                </span>
-                <SpeakButton text={shown} />
-              </li>
-            )
-          })}
-        </ul>
-        <p className="legend muted">
-          <span className="dot new" /> new <span className="dot learning" /> learning <span className="dot learned" /> learned
-        </p>
+        <WordList unit={unit} />
       </div>
+
+      <button className="primary wide" onClick={onPractice}>
+        Start practice
+      </button>
     </section>
   )
 }

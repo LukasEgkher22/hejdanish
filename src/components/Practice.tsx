@@ -7,6 +7,7 @@ import { gradeFor, review } from '../lib/srs'
 import { recordAnswer } from '../lib/stats'
 import { AnswerInput } from './AnswerInput'
 import { Feedback } from './Feedback'
+import { ReadFirst } from './UnitReference'
 
 interface Props {
   unit: Unit
@@ -207,6 +208,8 @@ export function Practice({ unit, onExit }: Props) {
           Check
         </button>
       )}
+
+      <ReadFirst unit={unit} />
     </section>
   )
 }

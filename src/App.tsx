@@ -6,6 +6,7 @@ import { NumbersTrainer } from './components/NumbersTrainer'
 import { Practice } from './components/Practice'
 import { Review } from './components/Review'
 import { UnitView } from './components/UnitView'
+import { VerbTrainer } from './components/VerbTrainer'
 import { useSync } from './lib/sync'
 
 type Screen =
@@ -14,6 +15,7 @@ type Screen =
   | { name: 'practice'; unitId: string }
   | { name: 'review' }
   | { name: 'numbers' }
+  | { name: 'verbs' }
   | { name: 'account' }
 
 export default function App() {
@@ -42,6 +44,7 @@ export default function App() {
             onOpenUnit={(unitId) => setScreen({ name: 'unit', unitId })}
             onReview={() => setScreen({ name: 'review' })}
             onNumbers={() => setScreen({ name: 'numbers' })}
+            onVerbs={() => setScreen({ name: 'verbs' })}
           />
         )}
         {screen.name === 'unit' && unit && (
@@ -56,6 +59,7 @@ export default function App() {
         )}
         {screen.name === 'review' && <Review onExit={home} />}
         {screen.name === 'numbers' && <NumbersTrainer onExit={home} />}
+        {screen.name === 'verbs' && <VerbTrainer onExit={home} />}
         {screen.name === 'account' && <Account onExit={home} />}
       </main>
 

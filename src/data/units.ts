@@ -1,4 +1,5 @@
 import { DTG1_UNITS } from './dtg1'
+import { DTG1_GRAMMAR_UNITS } from './dtg1Grammar'
 import { JOBS } from './jobs'
 import type { Unit } from './types'
 
@@ -10,6 +11,7 @@ const GENERAL_UNITS: Unit[] = [
     id: 'hej',
     title: 'Hej!',
     titleEn: 'Greetings and introductions',
+    intro: 'Say hello and goodbye, introduce yourself and ask others where they come from. You practise the present tense (-r) and the most common question words.',
     level: 'A1',
     emoji: '👋',
     grammar: {
@@ -59,6 +61,7 @@ const GENERAL_UNITS: Unit[] = [
     id: 'pronomen',
     title: 'Pronominer',
     titleEn: 'Pronouns',
+    intro: 'Who is who: jeg/mig, han/ham, min/mit/mine and the tricky sin/sit/sine. Read the table first, then fill in the right form.',
     level: 'A1',
     emoji: '🙋',
     grammar: {
@@ -110,6 +113,7 @@ const GENERAL_UNITS: Unit[] = [
     id: 'tal',
     title: 'Tal',
     titleEn: 'Numbers and age',
+    intro: 'Count from 0 to 100, say how old someone is and read prices. Danish tens from 50 count in twenties, so read the explanation first.',
     level: 'A1',
     emoji: '🔢',
     grammar: {
@@ -164,6 +168,7 @@ const GENERAL_UNITS: Unit[] = [
     id: 'familie',
     title: 'Familie',
     titleEn: 'Family',
+    intro: 'Talk about your family: parents, siblings, grandparents and the Danish words that tell which side of the family someone is on (farmor, mormor …).',
     level: 'A1',
     emoji: '👨‍👩‍👧',
     grammar: {
@@ -223,6 +228,7 @@ const GENERAL_UNITS: Unit[] = [
     id: 'mad',
     title: 'Mad og drikke',
     titleEn: 'Food and drinks',
+    intro: 'Order in a café, talk about what you like and buy food. You practise en/et with food words and the plural forms.',
     level: 'A1',
     emoji: '🥐',
     grammar: {
@@ -272,6 +278,7 @@ const GENERAL_UNITS: Unit[] = [
     id: 'hjem',
     title: 'Hjemme',
     titleEn: 'At home',
+    intro: 'Rooms, furniture and where things are. You practise the definite form (sofaen, bordet) and adjectives with en- and et-words.',
     level: 'A1',
     emoji: '🏠',
     grammar: {
@@ -319,6 +326,7 @@ const GENERAL_UNITS: Unit[] = [
     id: 'tid',
     title: 'Tid og dage',
     titleEn: 'Time and days',
+    intro: 'Days, months, the clock and when things happen. You practise om mandagen / i mandags / på mandag and telling the time.',
     level: 'A1',
     emoji: '🕒',
     grammar: {
@@ -365,6 +373,7 @@ const GENERAL_UNITS: Unit[] = [
     id: 'by',
     title: 'I byen',
     titleEn: 'In the city',
+    intro: 'Find your way: places in town, directions and transport. You practise i/på/til with places.',
     level: 'A2',
     emoji: '🚲',
     grammar: {
@@ -414,6 +423,7 @@ const GENERAL_UNITS: Unit[] = [
     id: 'arbejde',
     title: 'Arbejde og studie',
     titleEn: 'Work and study',
+    intro: 'Say what you do, where you work or study and how long you have done it. You practise the present perfect (har arbejdet).',
     level: 'A2',
     emoji: '💼',
     grammar: {
@@ -461,6 +471,7 @@ const GENERAL_UNITS: Unit[] = [
     id: 'jobs',
     title: 'Job og erhverv',
     titleEn: 'Jobs and professions',
+    intro: 'Job titles from many fields. Remember: no article before a job title – Jeg er lærer.',
     level: 'A1',
     emoji: '🧑‍🔧',
     grammar: {
@@ -494,6 +505,7 @@ const GENERAL_UNITS: Unit[] = [
     id: 'fritid',
     title: 'Fritid',
     titleEn: 'Free time and sport',
+    intro: 'Hobbies, sports and what you did at the weekend. You practise gå til / spille and the past tense.',
     level: 'A2',
     emoji: '🏊',
     grammar: {
@@ -541,6 +553,7 @@ const GENERAL_UNITS: Unit[] = [
     id: 'vejr',
     title: 'Vejret',
     titleEn: 'Weather and seasons',
+    intro: 'Talk about the weather and the seasons. You practise adjective endings (kold/koldt/kolde) and det regner / det sner.',
     level: 'A2',
     emoji: '🌦️',
     grammar: {
@@ -589,7 +602,7 @@ const GENERAL_UNITS: Unit[] = [
 ]
 
 /** All units: the course book units first, then the general path. */
-export const UNITS: Unit[] = [...DTG1_UNITS, ...GENERAL_UNITS]
+export const UNITS: Unit[] = [...DTG1_UNITS, ...DTG1_GRAMMAR_UNITS, ...GENERAL_UNITS]
 
 export function wordId(unitId: string, da: string): string {
   return `${unitId}:${da}`

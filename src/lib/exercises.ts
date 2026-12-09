@@ -106,7 +106,8 @@ function planFor(unit: Unit): Plan {
     words: content.sessionWords ?? 4,
     cloze: 1,
     questions: content.questions ? 2 : 1,
-    drills: 3,
+    // Without a story at the end, the grammar drills fill the session instead.
+    drills: content.story ? 3 : 6,
     numbers: 0,
     storyQuestions: content.story ? 4 : 0,
   }

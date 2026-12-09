@@ -12,6 +12,7 @@ export const DTG1_UNITS: Unit[] = [
     book: DTG1_BOOK,
     title: 'Præsentation',
     titleEn: 'P1 · Names, countries, languages, the time',
+    intro: 'Introduce yourself: your name, where you come from, which languages you speak and what time it is. The key skill is the short answer: Kan du tale dansk? – Ja, det kan jeg.',
     level: 'A1',
     emoji: '🙋',
     grammar: {
@@ -120,6 +121,7 @@ export const DTG1_UNITS: Unit[] = [
     book: DTG1_BOOK,
     title: 'Folk og bolig',
     titleEn: 'P2 · Address, family, where you live',
+    intro: 'Give your address, talk about your family and describe your flat. You practise min/mit/mine, adjective endings and har boet … i/siden.',
     level: 'A1',
     emoji: '🏠',
     grammar: {
@@ -213,6 +215,7 @@ export const DTG1_UNITS: Unit[] = [
     book: DTG1_BOOK,
     title: 'Arbejde og uddannelse',
     titleEn: 'P3 · Work, studies, contact details',
+    intro: 'Say what you do and where, ask how people are and exchange e-mail and phone numbers. You practise ham/hende/den/det/dem and sin/sit/sine.',
     level: 'A1',
     emoji: '💼',
     grammar: {
@@ -306,6 +309,7 @@ export const DTG1_UNITS: Unit[] = [
     book: DTG1_BOOK,
     title: 'Indkøb og ud at spise',
     titleEn: 'P4 · Café, furniture shop, deli',
+    intro: 'Order in a café, buy furniture and shop in a deli. You practise nogen/noget/nogle, mange/meget and the definite form (sofaen, stolene).',
     level: 'A1',
     emoji: '☕',
     grammar: {
@@ -400,6 +404,7 @@ export const DTG1_UNITS: Unit[] = [
     book: DTG1_BOOK,
     title: 'Fritid og transport',
     titleEn: 'P5 · Free time, the past, getting around, weather',
+    intro: 'Talk about your free time, what you did last week, how you get around and the weather. You practise the past tense and word order (Om mandagen går jeg …).',
     level: 'A1',
     emoji: '🚲',
     grammar: {
@@ -492,6 +497,7 @@ export const DTG1_UNITS: Unit[] = [
     book: DTG1_BOOK,
     title: 'Steder og planer',
     titleEn: 'P6 · Plans, invitations, places you have been',
+    intro: 'Make plans, invite someone and talk about places you have been. You practise skal, i/på, hos/til and hjem/hjemme.',
     level: 'A1',
     emoji: '🗺️',
     grammar: {
