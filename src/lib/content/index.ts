@@ -1,5 +1,8 @@
 // Generated content per unit, keyed by unit id.
 
+import { MERGED_INTO } from '../../data/units'
+import { pick } from '../random'
+
 import { arbejde } from './arbejde'
 import { by } from './by'
 import { dtg1p1, dtg1p2, dtg1p3, dtg1p4, dtg1p5, dtg1p6 } from './dtg1'
@@ -16,7 +19,7 @@ import { tid } from './tid'
 import type { UnitContent } from './types'
 import { vejr } from './vejr'
 
-export const CONTENT: Record<string, UnitContent> = {
+const OWN: Record<string, UnitContent> = {
   'dtg1-p1': dtg1p1,
   'dtg1-p2': dtg1p2,
   'dtg1-p3': dtg1p3,
@@ -32,3 +35,25 @@ export const CONTENT: Record<string, UnitContent> = {
   'dtg1-tid': dtg1Tid,
   'dtg1-penge': dtg1Penge,
   hej, pronomen, tal, familie, mad, hjem, tid, by, arbejde, jobs, fritid, vejr }
+
+/** Book units also get the generated exercises and stories of the topic units merged into them. */
+function withMerged(own: Record<string, UnitContent>): Record<string, UnitContent> {
+  const result: Record<string, UnitContent> = { ...own }
+  for (const [from, to] of Object.entries(MERGED_INTO)) {
+    const a = result[to] ?? {}
+    const b = own[from]
+    if (!b) continue
+    const stories = [a.story, b.story].filter((s): s is NonNullable<UnitContent['story']> => !!s)
+    result[to] = {
+      sessionWords: Math.max(a.sessionWords ?? 4, b.sessionWords ?? 4),
+      drills: [...(a.drills ?? []), ...(b.drills ?? [])],
+      questions: [...(a.questions ?? []), ...(b.questions ?? [])],
+      // Each session ends with one of the stories, chosen at random.
+      story: stories.length ? () => pick(stories)() : undefined,
+    }
+    delete result[from]
+  }
+  return result
+}
+
+export const CONTENT: Record<string, UnitContent> = withMerged(OWN)

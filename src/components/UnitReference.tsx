@@ -9,6 +9,13 @@ export function LearnTable({ block }: { block: LearnBlock }) {
     <div className="learn-block">
       <h4>{block.title}</h4>
       {block.text && <p>{block.text}</p>}
+      {block.points && (
+        <ul className="grammar">
+          {block.points.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      )}
       {block.table && (
         <div className="table-scroll">
           <table className="learn-table" lang="da">

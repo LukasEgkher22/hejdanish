@@ -2,6 +2,7 @@
 // Every word has a card; answering updates when the word is due again.
 
 import { createEmptyCard, fsrs, generatorParameters, Rating, State, type Card, type Grade } from 'ts-fsrs'
+import { WORD_ALIASES } from '../data/units'
 import { load, save } from './storage'
 
 const scheduler = fsrs(generatorParameters({ enable_fuzz: true }))
@@ -13,12 +14,17 @@ function readStore(): CardStore {
   const raw = load<Record<string, Card>>(KEY, {})
   // Dates come back from JSON as strings; turn them into Date objects again.
   const store: CardStore = {}
-  for (const [id, card] of Object.entries(raw)) {
-    store[id] = {
+  for (const [rawId, card] of Object.entries(raw)) {
+    const parsed = {
       ...card,
       due: new Date(card.due),
       last_review: card.last_review ? new Date(card.last_review) : undefined,
     }
+    // Words of merged units keep their progress under their new id. If the word was studied
+    // under both ids, the more recently reviewed card wins.
+    const id = WORD_ALIASES[rawId] ?? rawId
+    const existing = store[id]
+    if (!existing || (parsed.last_review?.getTime() ?? 0) > (existing.last_review?.getTime() ?? 0)) store[id] = parsed
   }
   return store
 }

@@ -14,7 +14,7 @@ export const DTG1_UNITS: Unit[] = [
     titleEn: 'P1 · Names, countries, languages, the time',
     intro: 'Introduce yourself: your name, where you come from, which languages you speak and what time it is. The key skill is the short answer: Kan du tale dansk? – Ja, det kan jeg.',
     level: 'A1',
-    emoji: '🙋',
+    emoji: '👋',
     grammar: {
       title: 'Short answers, kan + infinitive, word order',
       points: [

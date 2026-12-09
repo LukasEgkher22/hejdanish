@@ -38,6 +38,7 @@ export interface Question {
 export interface LearnBlock {
   title: string
   text?: string
+  points?: string[]
   /** First row is the header. */
   table?: string[][]
 }

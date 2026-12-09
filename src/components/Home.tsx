@@ -11,7 +11,7 @@ const SECTIONS: { title: string; units: Unit[] }[] = (() => {
   return [
     ...books.map((b) => ({ title: b, units: UNITS.filter((u) => u.book === b) })),
     { title: books.length ? 'More topics' : 'Units', units: UNITS.filter((u) => !u.book) },
-  ]
+  ].filter((s) => s.units.length > 0)
 })()
 
 interface Props {

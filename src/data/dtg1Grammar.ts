@@ -5,7 +5,7 @@ import type { Unit } from './types'
 // reference material (prepositions, verbs, nouns, adjectives, short answers and word order,
 // countries, time, money and addresses). Explanations and sentences are written for this app.
 
-export const DTG1_GRAMMAR = 'Danish to Go 1 · Grammar'
+export const DTG1_GRAMMAR = 'Grammar and vocabulary'
 
 export const DTG1_GRAMMAR_UNITS: Unit[] = [
   {

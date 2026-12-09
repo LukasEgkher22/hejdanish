@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { UNITS } from '../data/units'
+import { UNITS, WORD_ALIASES } from '../data/units'
 import { buildSession, checkWord } from './exercises'
 import { CONTENT } from './content'
 import { timeToDanish } from './content/tid'
@@ -61,7 +61,7 @@ describe('sessions', () => {
   })
 
   it('asks Danish questions with a Danish answer', () => {
-    const tid = UNITS.find((u) => u.id === 'tid')!
+    const tid = UNITS.find((u) => u.id === 'dtg1-tid')!
     for (let i = 0; i < 100; i++) {
       for (const q of unitQuestions(tid, 3)) {
         expect(checkAnswer(q.answers[0], q.answers).verdict).toBe('correct')
@@ -97,6 +97,16 @@ describe('generated content', () => {
       const story = session.filter((e) => e.kind === 'question' && e.story)
       expect(story.length).toBe(4)
       expect(session.slice(-4)).toEqual(story)
+    }
+  })
+})
+
+describe('merged units', () => {
+  it('maps every word of a merged unit to a word that still exists', () => {
+    const ids = new Set(UNITS.flatMap((u) => u.words.map((w) => `${u.id}:${w.da}`)))
+    for (const [from, to] of Object.entries(WORD_ALIASES)) {
+      expect(ids.has(from)).toBe(false)
+      expect(ids.has(to)).toBe(true)
     }
   })
 })

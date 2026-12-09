@@ -1,12 +1,18 @@
-import { DTG1_UNITS } from './dtg1'
-import { DTG1_GRAMMAR_UNITS } from './dtg1Grammar'
+import { DTG1_BOOK, DTG1_UNITS } from './dtg1'
+import { DTG1_GRAMMAR, DTG1_GRAMMAR_UNITS } from './dtg1Grammar'
 import { JOBS } from './jobs'
 import type { Unit } from './types'
 
 // Original learning content for a general A1–A2 path.
 // Each unit has vocabulary, a short grammar focus and fill-in-the-gap sentences.
 
-const GENERAL_UNITS: Unit[] = [
+export function wordId(unitId: string, da: string): string {
+  return `${unitId}:${da}`
+}
+
+// The first, general topic units. Most of them now live on inside the Danish to Go units (see
+// MERGED_INTO below); pronouns, numbers and jobs stay as units of their own.
+const TOPIC_UNITS: Unit[] = [
   {
     id: 'hej',
     title: 'Hej!',
@@ -601,9 +607,76 @@ const GENERAL_UNITS: Unit[] = [
   },
 ]
 
-/** All units: the course book units first, then the general path. */
-export const UNITS: Unit[] = [...DTG1_UNITS, ...DTG1_GRAMMAR_UNITS, ...GENERAL_UNITS]
-
-export function wordId(unitId: string, da: string): string {
-  return `${unitId}:${da}`
+/**
+ * Topic units that overlap with a part of the course book are merged into it: their words,
+ * sentences, questions and generated exercises join the book unit, so nothing is lost and
+ * nothing is asked twice. Progress moves along through WORD_ALIASES.
+ */
+export const MERGED_INTO: Record<string, string> = {
+  hej: 'dtg1-p1',
+  familie: 'dtg1-p2',
+  hjem: 'dtg1-p2',
+  arbejde: 'dtg1-p3',
+  mad: 'dtg1-p4',
+  fritid: 'dtg1-p5',
+  vejr: 'dtg1-p5',
+  by: 'dtg1-p6',
+  tid: 'dtg1-tid',
 }
+
+/** Topic units that stay on their own, filed with the grammar and vocabulary units. */
+const STANDALONE = ['pronomen', 'tal', 'jobs']
+
+const norm = (da: string) => da.toLowerCase().replace(/^at /, '')
+
+function mergeInto(target: Unit, sources: Unit[]): Unit {
+  const words = [...target.words]
+  for (const source of sources) {
+    for (const w of source.words) {
+      if (!words.some((x) => norm(x.da) === norm(w.da))) words.push(w)
+    }
+  }
+  return {
+    ...target,
+    words,
+    cloze: [...target.cloze, ...sources.flatMap((s) => s.cloze)],
+    questions: [...target.questions, ...sources.flatMap((s) => s.questions)],
+    learn: [
+      ...(target.learn ?? []),
+      ...sources.map((s) => ({ title: `Also in this unit: ${s.grammar.title.toLowerCase()}`, points: s.grammar.points })),
+    ],
+  }
+}
+
+/** Old word id → new word id, for words whose unit was merged into a book unit. */
+export const WORD_ALIASES: Record<string, string> = {}
+
+function buildUnits(): Unit[] {
+  const book = [...DTG1_UNITS, ...DTG1_GRAMMAR_UNITS]
+  const merged = book.map((u) => {
+    const sources = TOPIC_UNITS.filter((t) => MERGED_INTO[t.id] === u.id)
+    if (!sources.length) return u
+    const result = mergeInto(u, sources)
+    for (const s of sources) {
+      for (const w of s.words) {
+        const kept = result.words.find((x) => norm(x.da) === norm(w.da))!
+        WORD_ALIASES[wordId(s.id, w.da)] = wordId(u.id, kept.da)
+      }
+    }
+    return result
+  })
+  const standalone = STANDALONE.map((id) => ({ ...TOPIC_UNITS.find((t) => t.id === id)!, book: DTG1_GRAMMAR }))
+  const grammarOrder = ['dtg1-praep', 'pronomen', 'dtg1-verber', 'dtg1-substantiver', 'dtg1-adjektiver', 'dtg1-ordstilling', 'dtg1-lande', 'tal', 'dtg1-tid', 'dtg1-penge', 'jobs']
+  const all = [...merged, ...standalone]
+  const ordered = [
+    ...all.filter((u) => u.book === DTG1_BOOK),
+    ...grammarOrder.map((id) => all.find((u) => u.id === id)!),
+  ]
+  // Anything not placed above still shows up, so a new unit can't get lost.
+  return [...ordered, ...all.filter((u) => !ordered.includes(u))]
+}
+
+/** All units: the six parts of the course book, then grammar and vocabulary. */
+export const UNITS: Unit[] = buildUnits()
+
+
