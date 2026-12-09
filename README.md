@@ -59,7 +59,7 @@ npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
 npx supabase functions deploy ask
 ```
 
-The model, the daily limits (20 questions per user, 300 for all users together) and the tutor instructions are at the top of `supabase/functions/ask/index.ts`.
+The model, the daily limits (40 questions per user, 300 for all users together) and the tutor instructions are at the top of `supabase/functions/ask/index.ts`.
 
 ## Project structure
 

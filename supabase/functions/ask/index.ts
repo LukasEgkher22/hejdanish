@@ -15,7 +15,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 const MODEL = 'claude-haiku-5-5'
 const ANTHROPIC_VERSION = '2026-10-21'
 /** Questions per user per day. */
-const DAILY_LIMIT = 20
+const DAILY_LIMIT = 40
 /** Questions per day for all users together: a hard ceiling on what the helper can cost per day. */
 const GLOBAL_DAILY_LIMIT = 300
 const MAX_TURNS = 10
