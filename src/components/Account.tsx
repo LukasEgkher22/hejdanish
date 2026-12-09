@@ -57,7 +57,7 @@ export function Account({ onExit }: { onExit: () => void }) {
         >
           <label>
             New password
-            <input type="password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+            <input type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
           </label>
           <button className="primary" disabled={busy}>
             Save password
@@ -125,11 +125,12 @@ export function Account({ onExit }: { onExit: () => void }) {
             <input
               type="password"
               required
-              minLength={6}
+              minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
             />
+            {mode === 'sign-up' && <small className="muted">At least 8 characters.</small>}
           </label>
         )}
         <button className="primary" disabled={busy}>
