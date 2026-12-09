@@ -57,3 +57,5 @@ create table if not exists public.chat_usage (
 
 alter table public.chat_usage enable row level security;
 revoke all on public.chat_usage from anon, authenticated;
+-- This project gives new tables no access by default, so the function's service role needs its own grant.
+grant select, insert, update on public.chat_usage to service_role;

@@ -174,6 +174,10 @@ function Privacy() {
         anyone. Data is stored with Supabase in the EU. You can delete your account and everything in it at any time
         on this page.
       </p>
+      <p>
+        If you use the helper (💬 Spørg), your questions are sent to Google Gemini to be answered, and Google may use
+        them to improve its models. Only the question and the unit you are on are sent, not your email address.
+      </p>
     </details>
   )
 }

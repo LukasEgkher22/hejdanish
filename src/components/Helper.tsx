@@ -27,7 +27,7 @@ function Rich({ text }: { text: string }) {
 }
 
 /**
- * A small chat for quick questions about Danish. Answers come from Claude through the Supabase
+ * A small chat for quick questions about Danish. Answers come from Google Gemini through the Supabase
  * Edge Function "ask", which keeps the API key on the server; it needs a signed-in user.
  */
 export function Helper({ context, onSignIn }: { context?: string; onSignIn: () => void }) {
@@ -52,10 +52,11 @@ export function Helper({ context, onSignIn }: { context?: string; onSignIn: () =
     setError(null)
     setBusy(true)
     try {
-      const { data, error: fnError } = await supabase.functions.invoke('ask', { body: { messages: next, context } })
+      // The function gives up on Gemini after 25 s; this is the backstop if the request itself hangs.
+      const { data, error: fnError } = await supabase.functions.invoke('ask', { body: { messages: next, context }, timeout: 40_000 })
       if (fnError) {
         // Error responses from the function carry a readable message in their JSON body.
-        let message = 'The helper could not answer right now.'
+        let message = 'The helper could not answer right now. Please try again.'
         try {
           const body = await (fnError as { context?: Response }).context?.json()
           if (body?.error) message = body.error
@@ -143,7 +144,7 @@ export function Helper({ context, onSignIn }: { context?: string; onSignIn: () =
               Send
             </button>
           </form>
-          <p className="helper-note muted">Answers are written by AI (Claude) and can be wrong – check with your teacher when it matters.</p>
+          <p className="helper-note muted">Answers are written by AI (Google Gemini) and can be wrong – check with your teacher when it matters. Questions are sent to Google, so don't write personal details.</p>
         </>
       )}
     </aside>
