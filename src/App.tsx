@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { UNITS } from './data/units'
 import { Account } from './components/Account'
+import { Helper } from './components/Helper'
 import { Home } from './components/Home'
 import { NumbersTrainer } from './components/NumbersTrainer'
 import { Practice } from './components/Practice'
@@ -62,6 +63,11 @@ export default function App() {
         {screen.name === 'verbs' && <VerbTrainer onExit={home} />}
         {screen.name === 'account' && <Account onExit={home} />}
       </main>
+
+      <Helper
+        context={unit ? `${unit.title} (${unit.titleEn}) – ${unit.grammar.title}` : screen.name === 'verbs' ? 'the verb trainer' : screen.name === 'numbers' ? 'the numbers trainer' : undefined}
+        onSignIn={() => setScreen({ name: 'account' })}
+      />
 
       <footer className="muted">
         Practice a little every day ·{' '}

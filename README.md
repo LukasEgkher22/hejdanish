@@ -18,6 +18,7 @@ I built it because I'm learning Danish myself and wanted something that checks m
 - **Forgiving answer checking**: ignores case and punctuation, points out a missing or wrong *en*/*et*, recognises `ae/oe/aa` instead of `æ/ø/å` and single typos and explains what was off.
 - **Spaced repetition** with [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), the algorithm used by Anki. Every answer updates when a word is due again.
 - **Numbers trainer** that generates any number from 0 to 9999, years and ordinals (1st–31st), or a mix of all of them, and checks the Danish spelling, including the twenty-based tens like *halvtreds* and *halvfems*. The numbers unit generates its exercises too, so it never repeats itself.
+- **Danish helper**: a small chat (💬 Spørg) for quick questions about grammar and words, answered by Claude. It knows which unit you are on. It needs an account and has a daily limit; the API key stays on the server (Supabase Edge Function `ask`).
 - **Audio** to hear the correct answer, using the browser's built-in Danish speech synthesis.
 - **Progress** (streak, words learned, accuracy) saved in the browser, and optionally in an account that syncs it across devices.
 
@@ -44,6 +45,22 @@ npm run build    # production build in dist/
 
 For good pronunciation, install a Danish voice on your device (Windows: Settings → Time & language → Speech → Add voices → Dansk).
 
+## Setting up the Danish helper
+
+The helper runs as a Supabase Edge Function, so the Claude API key never reaches the website.
+
+1. In the Supabase dashboard, run the new part of `supabase/schema.sql` (the `chat_usage` table) in the SQL editor.
+2. Get an API key at https://platform.claude.com and store it as a secret, then deploy the function:
+
+```bash
+npx supabase login
+npx supabase link --project-ref mutzikukztwiqrayjkyt
+npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+npx supabase functions deploy ask
+```
+
+The model, the daily limit per user and the tutor instructions are at the top of `supabase/functions/ask/index.ts`.
+
 ## Project structure
 
 ```
@@ -65,6 +82,6 @@ src/
 ## Roadmap
 
 - [x] v1: units, exercises, spaced repetition, numbers trainer, audio
-- [ ] v2: AI tutor (Python + FastAPI backend with the Claude API) that corrects free-text sentences and generates new exercises
+- [ ] v2: AI tutor that corrects free-text sentences and generates new exercises (a first step: the Danish helper chat, via a Supabase Edge Function)
 - [ ] v3: progress dashboard (weak words and grammar topics) and speaking practice with speech recognition
 - [x] Deploy to GitHub Pages, with optional accounts to sync progress

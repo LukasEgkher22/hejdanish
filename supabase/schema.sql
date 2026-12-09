@@ -44,3 +44,16 @@ $$;
 
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- Daily question count for the in-app helper (Edge Function "ask"). Only the function, which uses
+-- the service role key, reads and writes it: row level security is on and there are no policies,
+-- so signed-in users and visitors can't see or change it.
+create table if not exists public.chat_usage (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  day date not null,
+  count integer not null default 0,
+  primary key (user_id, day)
+);
+
+alter table public.chat_usage enable row level security;
+revoke all on public.chat_usage from anon, authenticated;
