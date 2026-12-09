@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { UNITS } from './data/units'
+import { Account } from './components/Account'
 import { Home } from './components/Home'
 import { NumbersTrainer } from './components/NumbersTrainer'
 import { Practice } from './components/Practice'
 import { Review } from './components/Review'
 import { UnitView } from './components/UnitView'
+import { useSync } from './lib/sync'
 
 type Screen =
   | { name: 'home' }
@@ -12,10 +14,15 @@ type Screen =
   | { name: 'practice'; unitId: string }
   | { name: 'review' }
   | { name: 'numbers' }
+  | { name: 'account' }
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>({ name: 'home' })
+  const [chosenScreen, setScreen] = useState<Screen>({ name: 'home' })
   const home = () => setScreen({ name: 'home' })
+  // Subscribing re-renders the app when progress arrives from the account.
+  const { user, status, recovering } = useSync()
+  // After following a password reset link, go straight to choosing a new password.
+  const screen: Screen = recovering ? { name: 'account' } : chosenScreen
   const unit = 'unitId' in screen ? UNITS.find((u) => u.id === screen.unitId) : undefined
 
   return (
@@ -23,6 +30,9 @@ export default function App() {
       <header className="topbar">
         <button className="logo" onClick={home} aria-label="Home">
           Hej<span>Danish</span>
+        </button>
+        <button className="account-btn" onClick={() => setScreen({ name: 'account' })}>
+          {user ? `${status === 'error' ? '⚠️' : status === 'syncing' ? '⟳' : '✓'} ${user.email}` : 'Sign in'}
         </button>
       </header>
 
@@ -46,9 +56,13 @@ export default function App() {
         )}
         {screen.name === 'review' && <Review onExit={home} />}
         {screen.name === 'numbers' && <NumbersTrainer onExit={home} />}
+        {screen.name === 'account' && <Account onExit={home} />}
       </main>
 
-      <footer className="muted">Practice a little every day · progress is saved in this browser</footer>
+      <footer className="muted">
+        Practice a little every day ·{' '}
+        {user ? 'progress syncs with your account' : 'progress is saved in this browser, sign in to sync it'}
+      </footer>
     </div>
   )
 }

@@ -16,14 +16,19 @@ I built it because I'm learning Danish myself and wanted something that checks m
 - **Spaced repetition** with [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), the algorithm used by Anki. Every answer updates when a word is due again.
 - **Numbers trainer** that generates any number from 0 to 9999, years and ordinals (1st–31st), or a mix of all of them, and checks the Danish spelling, including the twenty-based tens like *halvtreds* and *halvfems*. The numbers unit generates its exercises too, so it never repeats itself.
 - **Audio** to hear the correct answer, using the browser's built-in Danish speech synthesis.
-- **Progress** (streak, words learned, accuracy) saved in the browser.
+- **Progress** (streak, words learned, accuracy) saved in the browser, and optionally in an account that syncs it across devices.
 
 ## Tech
 
 - React 19 + TypeScript, built with Vite
 - `ts-fsrs` for scheduling reviews
 - Vitest for unit tests of the number generator and answer checker
-- No backend yet: everything runs in the browser and is stored in `localStorage`
+- Progress is stored in `localStorage`; with an account it also syncs to [Supabase](https://supabase.com) (sign-up with email and password, row level security so every user only sees their own data, see `supabase/schema.sql`)
+- Hosted on GitHub Pages: every push to `main` is tested, built and published by `.github/workflows/deploy.yml`
+
+## Use it
+
+Open **https://lukasegkher22.github.io/hejdanish/** in any browser. No installation needed. Create an account if you want your progress on more than one device.
 
 ## Getting started
 
@@ -58,4 +63,4 @@ src/
 - [x] v1: units, exercises, spaced repetition, numbers trainer, audio
 - [ ] v2: AI tutor (Python + FastAPI backend with the Claude API) that corrects free-text sentences and generates new exercises
 - [ ] v3: progress dashboard (weak words and grammar topics) and speaking practice with speech recognition
-- [ ] Deploy to GitHub Pages
+- [x] Deploy to GitHub Pages, with optional accounts to sync progress

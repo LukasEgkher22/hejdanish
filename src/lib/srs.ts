@@ -72,6 +72,11 @@ export function dueLabel(card: Card, now = new Date()): string {
   return `in ${days} day${days === 1 ? '' : 's'}`
 }
 
+/** Reads the cards from storage again, e.g. after progress was merged with the user's account. */
+export function reloadCards(): void {
+  store = readStore()
+}
+
 export function resetAll(): void {
   store = {}
   save(KEY, store)
