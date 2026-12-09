@@ -2,8 +2,10 @@
 // learner is working on); this function adds the tutor instructions, calls the Claude API with the
 // secret key stored in Supabase, and returns the answer. The key never reaches the website.
 //
-// Only signed-in users can call it (Supabase checks the JWT before this code runs), and every user
-// has a daily limit, counted in the table public.chat_usage (see supabase/schema.sql).
+// Only signed-in users can call it (Supabase checks the JWT before this code runs). Every user may ask
+// DAILY_LIMIT questions a day, and all users together GLOBAL_DAILY_LIMIT, counted in the table
+// public.chat_usage (see supabase/schema.sql). At about $0.0003 per question with Haiku, the global
+// limit keeps the helper at roughly 10 cents a day at most.
 //
 // Deploy:   supabase functions deploy ask
 // Secret:   supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
@@ -12,7 +14,10 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const MODEL = 'claude-haiku-5-5'
 const ANTHROPIC_VERSION = '2026-10-21'
-const DAILY_LIMIT = 40
+/** Questions per user per day. */
+const DAILY_LIMIT = 20
+/** Questions per day for all users together: a hard ceiling on what the helper can cost per day. */
+const GLOBAL_DAILY_LIMIT = 300
 const MAX_TURNS = 10
 const MAX_CHARS = 1200
 
@@ -76,6 +81,11 @@ Deno.serve(async (req) => {
   const used = usage?.count ?? 0
   if (used >= DAILY_LIMIT) {
     return json({ error: `That's ${DAILY_LIMIT} questions today – the helper is back tomorrow. Vi ses i morgen!` }, 429)
+  }
+  const { data: allToday } = await admin.from('chat_usage').select('count').eq('day', today)
+  const usedByAll = (allToday ?? []).reduce((sum: number, row: { count: number }) => sum + row.count, 0)
+  if (usedByAll >= GLOBAL_DAILY_LIMIT) {
+    return json({ error: 'The helper has answered all the questions it can for today. It is back tomorrow – vi ses i morgen!' }, 429)
   }
   await admin.from('chat_usage').upsert({ user_id: user.id, day: today, count: used + 1 })
 
