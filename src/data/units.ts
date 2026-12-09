@@ -1,10 +1,11 @@
+import { DTG1_UNITS } from './dtg1'
 import { JOBS } from './jobs'
 import type { Unit } from './types'
 
 // Original learning content for a general A1–A2 path.
 // Each unit has vocabulary, a short grammar focus and fill-in-the-gap sentences.
 
-export const UNITS: Unit[] = [
+const GENERAL_UNITS: Unit[] = [
   {
     id: 'hej',
     title: 'Hej!',
@@ -586,6 +587,9 @@ export const UNITS: Unit[] = [
     ],
   },
 ]
+
+/** All units: the course book units first, then the general path. */
+export const UNITS: Unit[] = [...DTG1_UNITS, ...GENERAL_UNITS]
 
 export function wordId(unitId: string, da: string): string {
   return `${unitId}:${da}`

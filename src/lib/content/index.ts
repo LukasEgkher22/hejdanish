@@ -2,6 +2,7 @@
 
 import { arbejde } from './arbejde'
 import { by } from './by'
+import { dtg1p1, dtg1p2, dtg1p3, dtg1p4, dtg1p5, dtg1p6 } from './dtg1'
 import { familie } from './familie'
 import { fritid } from './fritid'
 import { hej } from './hej'
@@ -14,4 +15,11 @@ import { tid } from './tid'
 import type { UnitContent } from './types'
 import { vejr } from './vejr'
 
-export const CONTENT: Record<string, UnitContent> = { hej, pronomen, tal, familie, mad, hjem, tid, by, arbejde, jobs, fritid, vejr }
+export const CONTENT: Record<string, UnitContent> = {
+  'dtg1-p1': dtg1p1,
+  'dtg1-p2': dtg1p2,
+  'dtg1-p3': dtg1p3,
+  'dtg1-p4': dtg1p4,
+  'dtg1-p5': dtg1p5,
+  'dtg1-p6': dtg1p6,
+  hej, pronomen, tal, familie, mad, hjem, tid, by, arbejde, jobs, fritid, vejr }

@@ -1,8 +1,18 @@
+import type { Unit } from '../data/types'
 import { UNITS, wordId } from '../data/units'
 import { dueIds, isLearned } from '../lib/srs'
 import { hasDanishVoice } from '../lib/speech'
 import { getStats } from '../lib/stats'
 import { allWords } from '../lib/words'
+
+/** Units grouped by course book, in the order they first appear; the general path comes last. */
+const SECTIONS: { title: string; units: Unit[] }[] = (() => {
+  const books = [...new Set(UNITS.map((u) => u.book).filter((b): b is string => !!b))]
+  return [
+    ...books.map((b) => ({ title: b, units: UNITS.filter((u) => u.book === b) })),
+    { title: books.length ? 'More topics' : 'Units', units: UNITS.filter((u) => !u.book) },
+  ]
+})()
 
 interface Props {
   onOpenUnit: (id: string) => void
@@ -50,28 +60,32 @@ export function Home({ onOpenUnit, onReview, onNumbers }: Props) {
         </p>
       )}
 
-      <h2 className="section-title">Units</h2>
-      <section className="units">
-        {UNITS.map((u) => {
-          const total = u.words.length
-          const done = u.words.filter((w) => isLearned(wordId(u.id, w.da))).length
-          return (
-            <button key={u.id} className="unit-tile" onClick={() => onOpenUnit(u.id)}>
-              <span className="emoji" aria-hidden>
-                {u.emoji}
-              </span>
-              <span className="title" lang="da">
-                {u.title}
-              </span>
-              <span className="muted">{u.titleEn}</span>
-              <span className="bar">
-                <span style={{ width: `${(done / total) * 100}%` }} />
-              </span>
-              <span className="level">{u.level}</span>
-            </button>
-          )
-        })}
-      </section>
+      {SECTIONS.map((section) => (
+        <div key={section.title}>
+          <h2 className="section-title">{section.title}</h2>
+          <section className="units">
+            {section.units.map((u) => {
+              const total = u.words.length
+              const done = u.words.filter((w) => isLearned(wordId(u.id, w.da))).length
+              return (
+                <button key={u.id} className="unit-tile" onClick={() => onOpenUnit(u.id)}>
+                  <span className="emoji" aria-hidden>
+                    {u.emoji}
+                  </span>
+                  <span className="title" lang="da">
+                    {u.title}
+                  </span>
+                  <span className="muted">{u.titleEn}</span>
+                  <span className="bar">
+                    <span style={{ width: `${(done / total) * 100}%` }} />
+                  </span>
+                  <span className="level">{u.level}</span>
+                </button>
+              )
+            })}
+          </section>
+        </div>
+      ))}
     </>
   )
 }

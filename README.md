@@ -6,7 +6,8 @@ I built it because I'm learning Danish myself and wanted something that checks m
 
 ## Features
 
-- **10 units** on everyday topics: greetings, numbers, family, food, home, time, the city, work, free time and weather. Each unit has vocabulary, a short grammar focus and fill-in-the-gap sentences.
+- **Danish to Go 1 (A1)**: six units that follow the parts of the course book *Danish to Go 1* (Studieskolen): introductions and languages, family and housing, work and studies, café and shopping, free time and transport, plans and places. They practise the book's grammar with generated drills (short answers, *i/på*, *hos/til*, *hjem/hjemme*, past tense, word order, *nogen/noget/nogle*, the definite form) and end with a short story. All sentences are written for this app.
+- **More topics**: units on everyday topics: greetings, numbers, family, food, home, time, the city, work, free time and weather. Each unit has vocabulary, a short grammar focus and fill-in-the-gap sentences.
 - **Generated content in every unit**, so sessions don't repeat: structure drills with new words, names and numbers each time (*min/mit/mine*, *en/et*, the definite form, plurals, past vs. present tense, *kold/koldt/kolde* …) and a short story at the end (a café visit, an apartment, a weekly schedule, directions, a weather forecast …) with questions you have to think about.
 - **Everything is typed, nothing is multiple choice**, so you have to recall the word instead of ruling options out:
   - write the Danish word for an English one (nouns with *en*/*et*),
@@ -45,7 +46,7 @@ For good pronunciation, install a Danish voice on your device (Windows: Settings
 
 ```
 src/
-  data/        units and vocabulary (original content)
+  data/        units and vocabulary (original content); dtg1.ts follows Danish to Go 1
   lib/
     numbers.ts   Danish number words, 0–9999 and years
     check.ts     answer checking and feedback
@@ -54,6 +55,7 @@ src/
     questions.ts picks questions and drills for a session
     numberExercises.ts generated numbers for the trainer
     content/     generated content per unit: structure drills, questions and a short story
+                 (dtg1.ts: the Danish to Go 1 units)
     speech.ts    text-to-speech
   components/  screens: home, unit, practice, review, numbers trainer
 ```
