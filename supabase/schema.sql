@@ -10,6 +10,12 @@ create table if not exists public.progress (
 
 alter table public.progress enable row level security;
 
+-- Newer Supabase projects don't give the API roles access to new tables automatically.
+-- Signed-in users get access; the policies below still limit them to their own row.
+-- Visitors who are not signed in (anon) get no access at all.
+grant select, insert, update, delete on public.progress to authenticated;
+revoke all on public.progress from anon;
+
 drop policy if exists "Read own progress" on public.progress;
 create policy "Read own progress" on public.progress
   for select to authenticated using ((select auth.uid()) = user_id);
