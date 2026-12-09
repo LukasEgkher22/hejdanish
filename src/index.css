@@ -241,6 +241,8 @@ footer {
 .units {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  /* Every tile in a section is as tall as the tallest one. */
+  grid-auto-rows: 1fr;
   gap: 12px;
 }
 
@@ -270,6 +272,12 @@ footer {
 
 .unit-tile .muted {
   font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+
+/* The progress bar sits at the bottom of every tile, however long the title is. */
+.unit-tile .bar {
+  margin-top: auto;
 }
 
 .unit-tile .level {
