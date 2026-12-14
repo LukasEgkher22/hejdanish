@@ -196,6 +196,7 @@ export function Practice({ unit, onExit }: Props) {
         <>
           <Feedback
             result={result}
+            given={input}
             extra={exercise.kind === 'toDanish' ? exercise.word.note : undefined}
             speakText={expectedOf(exercise)}
           />

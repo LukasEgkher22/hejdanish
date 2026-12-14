@@ -136,6 +136,7 @@ export function VerbTrainer({ onExit }: { onExit: () => void }) {
         <>
           <Feedback
             result={result}
+            given={input}
             speakText={result.expected}
             extra={tasks.length > 1 ? undefined : `${task.verb.present} – ${task.verb.past} – ${task.verb.perfect}${task.verb.imperative !== '-' ? ` – ${task.verb.imperative}!` : ''} · ${
               type === 'irregular' ? 'irregular' : `type ${type} (-${type === 1 ? 'ede/-et' : 'te/-t'})`

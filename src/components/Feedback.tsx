@@ -1,4 +1,5 @@
 import type { CheckResult } from '../lib/check'
+import { AnswerDiff } from './AnswerDiff'
 import { SpeakButton } from './Speak'
 
 interface Props {
@@ -6,14 +7,18 @@ interface Props {
   extra?: string
   /** Danish text to offer as audio, so you can hear the correct pronunciation. */
   speakText?: string
+  /** What the learner typed: a wrong answer is shown with the differing letters marked. */
+  given?: string
 }
 
-export function Feedback({ result, extra, speakText }: Props) {
+export function Feedback({ result, extra, speakText, given }: Props) {
   const title = result.verdict === 'correct' ? 'Rigtigt!' : result.verdict === 'almost' ? 'Næsten!' : 'Ikke helt.'
   return (
     <div className={`feedback ${result.verdict}`} role="status">
       <strong>{title}</strong>
-      {result.verdict !== 'correct' && (
+      {result.verdict !== 'correct' && given?.trim() ? (
+        <AnswerDiff given={given} accepted={[result.expected]} />
+      ) : result.verdict !== 'correct' && (
         <span>
           {' '}
           Answer: <b lang="da">{result.expected}</b>

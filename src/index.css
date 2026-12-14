@@ -807,3 +807,195 @@ footer {
 .app > footer {
   padding-bottom: 64px;
 }
+
+/* Numbers race */
+.race {
+  border-radius: var(--radius);
+  transition: box-shadow 0.15s;
+}
+
+.race.right {
+  box-shadow: 0 0 0 3px var(--good-soft);
+}
+
+.race.wrong {
+  box-shadow: 0 0 0 3px var(--bad-soft);
+}
+
+.race-countdown {
+  font-size: 5rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--accent);
+  margin: 40px 0;
+}
+
+.race-clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.race-progress {
+  display: block;
+  height: 8px;
+  margin: 10px 0 4px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.race-progress span {
+  display: block;
+  height: 100%;
+  background: var(--good);
+  transition: width 0.2s;
+}
+
+/* Keeps its height, so the page doesn't jump when the first number is skipped. */
+.race-skipped {
+  min-height: 4.6em;
+  margin: 8px 0;
+}
+
+.race-result {
+  text-align: center;
+  margin: 8px 0 4px;
+}
+
+.race-time {
+  font-size: 2.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.race-note {
+  margin-top: 16px;
+}
+
+.race-form,
+.friends form {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.friends form {
+  grid-template-columns: 1fr auto;
+}
+
+.race-form label {
+  display: grid;
+  gap: 6px;
+}
+
+.race-form input,
+.friends input {
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.leaderboard {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.leaderboard h3 {
+  margin: 0;
+}
+
+.board {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+
+.board li {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  align-items: center;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+}
+
+.board li:nth-child(odd) {
+  background: var(--bg);
+}
+
+.board li.me {
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+.board .time {
+  font-variant-numeric: tabular-nums;
+}
+
+.friend-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+
+.friend-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.3rem 0;
+  color: var(--text);
+}
+
+.link-btn.inline {
+  padding: 0;
+  margin: 0;
+  display: inline;
+}
+
+/* A wrong answer next to the right one, with the differing letters marked. */
+.answer-diff {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0;
+}
+
+.diff-line {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.diff-label {
+  min-width: 5.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.diff-text {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.diff-text mark {
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+/* Wrong or extra letters in what was written. */
+.diff-wrong {
+  background: var(--bad-soft);
+  color: var(--bad);
+  text-decoration: line-through;
+}
+
+/* Letters that were wrong or missing, in the right answer. */
+.diff-missing {
+  background: var(--good-soft);
+  color: var(--good);
+  text-decoration: underline;
+}

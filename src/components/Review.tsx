@@ -75,7 +75,7 @@ export function Review({ onExit }: { onExit: () => void }) {
 
       {result ? (
         <>
-          <Feedback result={result} extra={[word.note, nextInfo].filter(Boolean).join(' · ')} speakText={result.expected} />
+          <Feedback result={result} given={input} extra={[word.note, nextInfo].filter(Boolean).join(' · ')} speakText={result.expected} />
           <button className="primary next" onClick={next} autoFocus>
             Next
           </button>

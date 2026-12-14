@@ -1,79 +1,57 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { checkAnswer, type CheckResult } from '../lib/check'
-import { cardinalItem, numberInstruction, ordinalItem, randomInt, type NumberItem } from '../lib/numberExercises'
+import { numberInstruction } from '../lib/numberExercises'
+import { numberDrawer, RANGES } from '../lib/numberRanges'
 import { numberToDanish, ordinalToDanish } from '../lib/numbers'
 import { recordAnswer } from '../lib/stats'
 import { AnswerInput } from './AnswerInput'
 import { Feedback } from './Feedback'
+import { NumbersRace } from './NumbersRace'
 
-type Kind = 'cardinal' | 'year' | 'ordinal'
-
-interface Range {
-  label: string
-  min: number
-  max: number
-  kind: Kind
-}
-
-const RANGES: Range[] = [
-  { label: '0–20', min: 0, max: 20, kind: 'cardinal' },
-  { label: '0–100', min: 0, max: 100, kind: 'cardinal' },
-  { label: '0–1000', min: 0, max: 1000, kind: 'cardinal' },
-  { label: '0–9999', min: 0, max: 9999, kind: 'cardinal' },
-  { label: 'Years', min: 1900, max: 2100, kind: 'year' },
-  { label: '1st–31st', min: 1, max: 31, kind: 'ordinal' },
-]
-
-/**
- * "Mix" goes through every kind of number in a shuffled order (0–20 is left out: 0–100 covers it),
- * so ordinals, years and big numbers all come up regularly instead of by chance.
- */
-const MIX = RANGES.filter((r) => r.label !== '0–20')
 const MIX_INDEX = RANGES.length
 
-function shuffledMix(): Range[] {
-  return [...MIX].sort(() => Math.random() - 0.5)
-}
-
-function pickNumber(range: Range): NumberItem {
-  return makeItem(randomInt(range.min, range.max), range.kind)
-}
-
-function makeItem(n: number, kind: Kind): NumberItem {
-  return kind === 'ordinal' ? ordinalItem(n) : cardinalItem(n, kind === 'year')
-}
-
 export function NumbersTrainer({ onExit }: { onExit: () => void }) {
+  const [mode, setMode] = useState<'practice' | 'race'>('practice')
+  return (
+    <section className="card practice">
+      <div className="segmented" role="group" aria-label="Mode">
+        <button className={mode === 'practice' ? 'on' : ''} onClick={() => setMode('practice')}>
+          Practice
+        </button>
+        <button className={mode === 'race' ? 'on' : ''} onClick={() => setMode('race')}>
+          🏁 Race
+        </button>
+      </div>
+      {mode === 'practice' ? <Practice /> : <NumbersRace />}
+      <button className="link-btn back" onClick={onExit}>
+        ← Back
+      </button>
+    </section>
+  )
+}
+
+function Practice() {
   const [rangeIndex, setRangeIndex] = useState(1)
   const isMix = rangeIndex === MIX_INDEX
-  const [item, setItem] = useState(() => cardinalItem(randomInt(0, 100)))
-  const recent = useRef<string[]>([])
-  const mixQueue = useRef<Range[]>([])
+  // A new drawer for every range, so its memory of recent numbers starts fresh.
+  const [draw, setDraw] = useState(() => numberDrawer(RANGES[1]))
+  const [item, setItem] = useState(() => draw())
   const [input, setInput] = useState('')
   const [result, setResult] = useState<CheckResult | null>(null)
   const [score, setScore] = useState({ right: 0, total: 0 })
 
-  const newNumber = useCallback(() => {
-    let range = RANGES[rangeIndex]
-    if (isMix) {
-      if (mixQueue.current.length === 0) mixQueue.current = shuffledMix()
-      range = mixQueue.current.shift()!
-    }
-    const draw = () => pickNumber(range)
-    // Don't repeat any of the last few numbers (up to half the range, so small ranges still work).
-    const size = isMix ? Infinity : RANGES[rangeIndex].max - RANGES[rangeIndex].min + 1
-    const memory = Math.min(8, Math.floor(size / 2))
-    let next = draw()
-    while (recent.current.slice(-memory).includes(next.display)) next = draw()
-    recent.current = [...recent.current, next.display].slice(-8)
-    setItem(next)
+  const newNumber = (from = draw) => {
+    setItem(from())
     setInput('')
     setResult(null)
-  }, [isMix, rangeIndex])
+  }
 
-  useEffect(() => {
-    newNumber()
-  }, [newNumber])
+  const chooseRange = (index: number) => {
+    const next = numberDrawer(index === MIX_INDEX ? undefined : RANGES[index])
+    setRangeIndex(index)
+    setDraw(() => next)
+    newNumber(next)
+  }
 
   const check = () => {
     if (result || !input.trim()) return
@@ -87,7 +65,7 @@ export function NumbersTrainer({ onExit }: { onExit: () => void }) {
   }
 
   return (
-    <section className="card practice">
+    <>
       <div className="row space">
         <h2>Numbers trainer</h2>
         <span className="pill">
@@ -97,11 +75,11 @@ export function NumbersTrainer({ onExit }: { onExit: () => void }) {
 
       <div className="segmented small" role="group" aria-label="Number range">
         {RANGES.map((r, i) => (
-          <button key={r.label} className={i === rangeIndex ? 'on' : ''} onClick={() => setRangeIndex(i)}>
+          <button key={r.label} className={i === rangeIndex ? 'on' : ''} onClick={() => chooseRange(i)}>
             {r.label}
           </button>
         ))}
-        <button className={isMix ? 'on' : ''} onClick={() => setRangeIndex(MIX_INDEX)}>
+        <button className={isMix ? 'on' : ''} onClick={() => chooseRange(MIX_INDEX)}>
           Mix
         </button>
       </div>
@@ -115,15 +93,15 @@ export function NumbersTrainer({ onExit }: { onExit: () => void }) {
       <AnswerInput
         value={input}
         onChange={setInput}
-        onSubmit={result ? newNumber : check}
+        onSubmit={result ? () => newNumber() : check}
         disabled={!!result}
         placeholder={item.kind === 'ordinal' ? 'e.g. femte' : 'e.g. syvogfyrre'}
       />
 
       {result ? (
         <>
-          <Feedback result={result} speakText={item.say} />
-          <button className="primary next" onClick={newNumber} autoFocus>
+          <Feedback result={result} given={input} speakText={item.say} />
+          <button className="primary next" onClick={() => newNumber()} autoFocus>
             Next number
           </button>
         </>
@@ -149,11 +127,7 @@ export function NumbersTrainer({ onExit }: { onExit: () => void }) {
       </details>
 
       <NumberWordList />
-
-      <button className="link-btn back" onClick={onExit}>
-        ← Back
-      </button>
-    </section>
+    </>
   )
 }
 

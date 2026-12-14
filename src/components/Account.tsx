@@ -175,6 +175,10 @@ function Privacy() {
         on this page.
       </p>
       <p>
+        If you join the numbers race, your username and your best time are shown to other signed-in players on the
+        leaderboard, and your friends list is saved. Your email address is never shown.
+      </p>
+      <p>
         If you use the helper (💬 Spørg), your questions are sent to Google Gemini to be answered, and Google may use
         them to improve its models. Only the question and the unit you are on are sent, not your email address.
       </p>

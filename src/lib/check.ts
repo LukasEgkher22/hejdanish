@@ -72,3 +72,57 @@ export function checkAnswer(input: string, accepted: string[]): CheckResult {
 
   return { verdict: 'wrong', expected }
 }
+
+/** A piece of an answer: right, or the part that differs from the other side. */
+export interface Segment {
+  text: string
+  /** given: letters that are wrong or too many. expected: letters that were wrong or missing. */
+  differs: boolean
+}
+
+/**
+ * Compares a wrong answer with the closest accepted answer letter by letter, so the parts that
+ * differ can be marked: in what was written (wrong or extra letters) and in the right answer
+ * (letters that were wrong or missing). Both are compared lowercased and without punctuation.
+ */
+export function markDifferences(input: string, accepted: string[]): { given: Segment[]; expected: Segment[] } {
+  const a = normalize(input)
+  const b = accepted.map(normalize).reduce((best, t) => (editDistance(t, a) < editDistance(best, a) ? t : best))
+  // Full edit-distance table, then walk back through it to see which letters match.
+  const d = Array.from({ length: a.length + 1 }, (_, i) =>
+    Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
+  )
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    }
+  }
+  const given: { ch: string; differs: boolean }[] = []
+  const expected: { ch: string; differs: boolean }[] = []
+  let i = a.length
+  let j = b.length
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && a[i - 1] === b[j - 1] && d[i][j] === d[i - 1][j - 1]) {
+      given.unshift({ ch: a[--i], differs: false })
+      expected.unshift({ ch: b[--j], differs: false })
+    } else if (i > 0 && j > 0 && d[i][j] === d[i - 1][j - 1] + 1) {
+      given.unshift({ ch: a[--i], differs: true })
+      expected.unshift({ ch: b[--j], differs: true })
+    } else if (i > 0 && d[i][j] === d[i - 1][j] + 1) {
+      given.unshift({ ch: a[--i], differs: true })
+    } else {
+      expected.unshift({ ch: b[--j], differs: true })
+    }
+  }
+  return { given: toSegments(given), expected: toSegments(expected) }
+}
+
+function toSegments(letters: { ch: string; differs: boolean }[]): Segment[] {
+  const segments: Segment[] = []
+  for (const { ch, differs } of letters) {
+    const last = segments[segments.length - 1]
+    if (last && last.differs === differs) last.text += ch
+    else segments.push({ text: ch, differs })
+  }
+  return segments
+}

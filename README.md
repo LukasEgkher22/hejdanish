@@ -18,6 +18,7 @@ I built it because I'm learning Danish myself and wanted something that checks m
 - **Forgiving answer checking**: ignores case and punctuation, points out a missing or wrong *en*/*et*, recognises `ae/oe/aa` instead of `æ/ø/å` and single typos and explains what was off.
 - **Spaced repetition** with [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), the algorithm used by Anki. Every answer updates when a word is due again.
 - **Numbers trainer** that generates any number from 0 to 9999, years and ordinals (1st–31st), or a mix of all of them, and checks the Danish spelling, including the twenty-based tens like *halvtreds* and *halvfems*. The numbers unit generates its exercises too, so it never repeats itself.
+- **Numbers race**: write 10 numbers from the Mix correctly as fast as you can (wrong answers are skipped). Best times go on a leaderboard (friends or everyone); add friends by username.
 - **Danish helper**: a small chat (💬 Spørg) for quick questions about grammar and words, answered by Google Gemini (free tier). It knows which unit you are on. It needs an account and has a daily limit; the API key stays on the server (Supabase Edge Function `ask`).
 - **Audio** to hear the correct answer, using the browser's built-in Danish speech synthesis.
 - **Progress** (streak, words learned, accuracy) saved in the browser, and optionally in an account that syncs it across devices.
