@@ -999,3 +999,120 @@ footer {
   color: var(--good);
   text-decoration: underline;
 }
+
+/* 1v1 */
+.duel-join {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.duel-join label {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+.duel-join input {
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.duel-code {
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  text-align: center;
+  color: var(--accent);
+  margin: 8px 0;
+}
+
+.duel-link {
+  text-align: center;
+  font-size: 0.85rem;
+  word-break: break-all;
+}
+
+.duel-players {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+
+.duel-players li {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.duel-score {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 1.05rem;
+}
+
+.duel-score strong {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.duel-score .me {
+  color: var(--accent);
+}
+
+.duel-status {
+  min-height: 1.5em;
+}
+
+.duel-point {
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  background: var(--bg);
+  margin: 12px 0;
+}
+
+.duel-point.won {
+  background: var(--good-soft);
+}
+
+.duel-point.lost {
+  background: var(--bad-soft);
+}
+
+.duel-result {
+  font-size: 1.6rem;
+  font-weight: 800;
+  text-align: center;
+  margin: 24px 0;
+}
+
+/* A wrong try in 1v1: the field shakes, nothing is marked. */
+.shake {
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake {
+    animation: none;
+  }
+}

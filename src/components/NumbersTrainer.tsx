@@ -6,12 +6,14 @@ import { numberToDanish, ordinalToDanish } from '../lib/numbers'
 import { recordAnswer } from '../lib/stats'
 import { AnswerInput } from './AnswerInput'
 import { Feedback } from './Feedback'
+import { NumbersDuel } from './NumbersDuel'
 import { NumbersRace } from './NumbersRace'
 
 const MIX_INDEX = RANGES.length
 
-export function NumbersTrainer({ onExit }: { onExit: () => void }) {
-  const [mode, setMode] = useState<'practice' | 'race'>('practice')
+/** joinCode: opened through a 1v1 invite link, so start in 1v1 with that game's code. */
+export function NumbersTrainer({ onExit, joinCode }: { onExit: () => void; joinCode?: string }) {
+  const [mode, setMode] = useState<'practice' | 'race' | 'duel'>(joinCode ? 'duel' : 'practice')
   return (
     <section className="card practice">
       <div className="segmented" role="group" aria-label="Mode">
@@ -21,8 +23,13 @@ export function NumbersTrainer({ onExit }: { onExit: () => void }) {
         <button className={mode === 'race' ? 'on' : ''} onClick={() => setMode('race')}>
           🏁 Race
         </button>
+        <button className={mode === 'duel' ? 'on' : ''} onClick={() => setMode('duel')}>
+          ⚔️ 1v1
+        </button>
       </div>
-      {mode === 'practice' ? <Practice /> : <NumbersRace />}
+      {mode === 'practice' && <Practice />}
+      {mode === 'race' && <NumbersRace />}
+      {mode === 'duel' && <NumbersDuel joinCode={joinCode} />}
       <button className="link-btn back" onClick={onExit}>
         ← Back
       </button>

@@ -8,7 +8,22 @@ import { Practice } from './components/Practice'
 import { Review } from './components/Review'
 import { UnitView } from './components/UnitView'
 import { VerbTrainer } from './components/VerbTrainer'
+import { parseDuelCode } from './lib/duel'
 import { useSync } from './lib/sync'
+
+/** A 1v1 invite link (?duel=K7P2) opens the numbers trainer with that game. Read once, then removed from the address. */
+function takeDuelCode(): string | undefined {
+  const params = new URLSearchParams(location.search)
+  const code = parseDuelCode(params.get('duel') ?? '')
+  if (params.has('duel')) {
+    params.delete('duel')
+    const rest = params.toString()
+    history.replaceState(null, '', location.pathname + (rest ? `?${rest}` : '') + location.hash)
+  }
+  return code ?? undefined
+}
+
+const DUEL_CODE = takeDuelCode()
 
 type Screen =
   | { name: 'home' }
@@ -20,7 +35,7 @@ type Screen =
   | { name: 'account' }
 
 export default function App() {
-  const [chosenScreen, setScreen] = useState<Screen>({ name: 'home' })
+  const [chosenScreen, setScreen] = useState<Screen>(DUEL_CODE ? { name: 'numbers' } : { name: 'home' })
   const home = () => setScreen({ name: 'home' })
   // Subscribing re-renders the app when progress arrives from the account.
   const { user, status, recovering } = useSync()
@@ -59,7 +74,7 @@ export default function App() {
           <Practice unit={unit} onExit={() => setScreen({ name: 'unit', unitId: unit.id })} />
         )}
         {screen.name === 'review' && <Review onExit={home} />}
-        {screen.name === 'numbers' && <NumbersTrainer onExit={home} />}
+        {screen.name === 'numbers' && <NumbersTrainer onExit={home} joinCode={DUEL_CODE} />}
         {screen.name === 'verbs' && <VerbTrainer onExit={home} />}
         {screen.name === 'account' && <Account onExit={home} />}
       </main>

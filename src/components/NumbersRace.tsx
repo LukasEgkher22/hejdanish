@@ -260,7 +260,7 @@ function RaceResult({
   )
 }
 
-function UsernameForm({
+export function UsernameForm({
   intro,
   initial = '',
   onSaved,
