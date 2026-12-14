@@ -101,15 +101,54 @@ export function startSync() {
   })
 }
 
-export async function signUp(email: string, password: string): Promise<{ needsConfirmation: boolean }> {
-  const { data, error } = await supabase.auth.signUp({ email, password })
-  if (error) throw error
-  return { needsConfirmation: !data.session }
+/**
+ * Accounts use a username instead of an email address. Supabase needs an email, so the username is
+ * turned into an address on a domain that can never receive mail (.invalid is reserved for that).
+ * Nobody sees it; the username is also the name on leaderboards and in 1v1.
+ */
+const USERNAME_DOMAIN = 'users.hejdanish.invalid'
+
+export function usernameEmail(username: string): string {
+  return `${username.trim().toLowerCase()}@${USERNAME_DOMAIN}`
 }
 
-export async function signIn(email: string, password: string): Promise<void> {
+/** The name to show for a signed-in user: their username, or the email of an older account. */
+export function displayName(user: User): string {
+  const name = user.user_metadata?.username
+  return typeof name === 'string' && name ? name : (user.email ?? '')
+}
+
+/** Whether the account was made with a username (and so has no email to reset the password with). */
+export function hasUsernameLogin(user: User): boolean {
+  return !!user.email?.endsWith(`@${USERNAME_DOMAIN}`)
+}
+
+/**
+ * Creates an account with a username. The database makes the matching profile (see
+ * supabase/schema.sql), and refuses the sign-up if the username is taken in any spelling.
+ */
+export async function signUp(username: string, password: string): Promise<void> {
+  const { error } = await supabase.auth.signUp({
+    email: usernameEmail(username),
+    password,
+    options: { data: { username: username.trim() } },
+  })
+  if (!error) return
+  // "User already registered", or the database refused the profile (the name exists in other case).
+  if (/already registered|database error/i.test(error.message)) {
+    throw new Error(`The username "${username.trim()}" is taken. Try another one.`)
+  }
+  throw error
+}
+
+/** Signs in with a username, or with the email address of an account made before usernames. */
+export async function signIn(usernameOrEmail: string, password: string): Promise<void> {
+  const name = usernameOrEmail.trim()
+  const email = name.includes('@') ? name : usernameEmail(name)
   const { error } = await supabase.auth.signInWithPassword({ email, password })
-  if (error) throw error
+  if (!error) return
+  if (/invalid login credentials/i.test(error.message)) throw new Error('Wrong username or password.')
+  throw error
 }
 
 /**

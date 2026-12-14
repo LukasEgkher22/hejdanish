@@ -1,4 +1,4 @@
-// Usernames, friends and the numbers race leaderboard, stored in Supabase (see supabase/schema.sql).
+// Usernames, friends and the game leaderboards (one per topic), stored in Supabase (see supabase/schema.sql).
 // Everything here needs a signed-in user. Other users only ever see usernames and race times.
 
 import { supabase } from './supabase'
@@ -80,11 +80,11 @@ export async function removeFriend(friendId: string): Promise<void> {
 }
 
 /**
- * Saves a finished race. The database keeps only the best time per user and refuses impossible
- * times. Returns the best time after this race.
+ * Saves a finished race. The database keeps only the best time per user and topic and refuses
+ * impossible times. Returns the best time after this race.
  */
-export async function submitRaceTime(ms: number, mistakes: number): Promise<number> {
-  const { data, error } = await supabase.rpc('submit_race_time', { ms: Math.round(ms), wrong: mistakes })
+export async function submitRaceTime(topic: string, ms: number, mistakes: number): Promise<number> {
+  const { data, error } = await supabase.rpc('submit_race_time', { game_topic: topic, ms: Math.round(ms), wrong: mistakes })
   if (error) throw error
   return data as number
 }
@@ -94,10 +94,11 @@ const TOP = 50
 /**
  * The fastest times: of everyone (top 50), or of the user and their friends. Ties share a rank.
  */
-export async function getLeaderboard(scope: 'friends' | 'everyone'): Promise<LeaderboardRow[]> {
+export async function getLeaderboard(topic: string, scope: 'friends' | 'everyone'): Promise<LeaderboardRow[]> {
   let query = supabase
     .from('race_scores')
     .select('user_id, best_ms, mistakes, profile:profiles(username)')
+    .eq('topic', topic)
     .order('best_ms', { ascending: true })
     .limit(TOP)
   if (scope === 'friends') {
@@ -122,15 +123,21 @@ export async function getLeaderboard(scope: 'friends' | 'everyone'): Promise<Lea
   })
 }
 
-/** The user's own best time and their rank among everyone, or null without a saved race. */
-export async function getMyRank(): Promise<{ bestMs: number; rank: number } | null> {
+/** The user's own best time in a topic and their rank among everyone, or null without a saved race. */
+export async function getMyRank(topic: string): Promise<{ bestMs: number; rank: number } | null> {
   const userId = await currentUserId()
-  const { data, error } = await supabase.from('race_scores').select('best_ms').eq('user_id', userId).maybeSingle()
+  const { data, error } = await supabase
+    .from('race_scores')
+    .select('best_ms')
+    .eq('user_id', userId)
+    .eq('topic', topic)
+    .maybeSingle()
   if (error) throw error
   if (!data) return null
   const { count, error: countError } = await supabase
     .from('race_scores')
     .select('user_id', { count: 'exact', head: true })
+    .eq('topic', topic)
     .lt('best_ms', data.best_ms)
   if (countError) throw countError
   return { bestMs: data.best_ms as number, rank: (count ?? 0) + 1 }

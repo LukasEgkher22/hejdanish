@@ -1,8 +1,5 @@
-// Rules of the numbers race: write 10 numbers correctly as fast as possible. A wrong answer is not
-// counted, the next number comes right away; only the time until the 10th correct answer counts.
-
-import { checkAnswer } from './check'
-import type { NumberItem } from './numberExercises'
+// Rules of the race: answer 10 questions of a topic correctly as fast as possible. A wrong answer is
+// not counted, the next question comes right away; only the time until the 10th correct answer counts.
 
 /** Correct answers needed to finish a race. */
 export const RACE_TARGET = 10
@@ -10,14 +7,6 @@ export const RACE_TARGET = 10
 export const MIN_RACE_MS = 10_000
 /** Slower than this is not saved (an hour). */
 export const MAX_RACE_MS = 3_600_000
-
-/**
- * In a race only an exactly right answer counts. A typo, a year written as a number and the like
- * count as wrong: the number is skipped.
- */
-export function isRaceCorrect(input: string, item: NumberItem): boolean {
-  return checkAnswer(input, item.answers).verdict === 'correct'
-}
 
 /** Whether a finished race's time can be saved on the leaderboard. */
 export function isValidRaceTime(ms: number): boolean {

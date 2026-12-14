@@ -1,12 +1,12 @@
-// 1v1 numbers duel. Two players get the same number at the same time and may try as often as they
-// like; whoever writes it correctly first gets the point. First to DUEL_WIN points wins.
+// 1v1 duel. Two players get the same question at the same time and may try as often as they like;
+// whoever answers correctly first gets the point. First to DUEL_WIN points wins. Works for every
+// game topic: the referee sends the whole question, so both players see exactly the same.
 //
 // The players talk through a Supabase Realtime channel (broadcast messages, no database). The player
 // who created the game is the referee: only their browser decides who was first and sends the next
-// number, so both players always see the same game.
+// question, so both players always see the same game.
 
-import type { NumberItem } from './numberExercises'
-import { makeItem } from './numberRanges'
+import type { GameItem } from './games'
 
 /** Points needed to win. */
 export const DUEL_WIN = 5
@@ -25,34 +25,20 @@ export function parseDuelCode(text: string): string | null {
   return code.length === CODE_LENGTH && [...code].every((c) => CODE_CHARS.includes(c)) ? code : null
 }
 
-/** A number as sent between the players; both build the same exercise from it. */
-export interface DuelNumber {
-  value: number
-  kind: NumberItem['kind']
-}
-
-export function duelNumber(item: NumberItem): DuelNumber {
-  return { value: item.value, kind: item.kind }
-}
-
-export function duelItem(n: DuelNumber): NumberItem {
-  return makeItem(n.value, n.kind === 'number' ? 'cardinal' : n.kind)
-}
-
 export type Scores = Record<string, number>
 
 export type DuelMessage =
-  /** Referee: the game starts after a 3-2-1. */
-  | { t: 'countdown' }
-  /** Referee: the next number. */
-  | { t: 'round'; round: number; number: DuelNumber; scores: Scores }
-  /** Referee: who got the number (null: both gave up). */
+  /** Referee: the game starts after a 3-2-1, with this topic. */
+  | { t: 'countdown'; topic: { title: string; emoji: string; placeholder: string } }
+  /** Referee: the next question. */
+  | { t: 'round'; round: number; item: GameItem; scores: Scores }
+  /** Referee: who got the question (null: both gave up). */
   | { t: 'point'; round: number; winner: string | null; scores: Scores }
   /** Referee: the game is over. */
   | { t: 'end'; winner: string; scores: Scores }
   /** Player: I wrote it correctly. */
   | { t: 'solved'; round: number; userId: string }
-  /** Player: I give up on this number. */
+  /** Player: I give up on this question. */
   | { t: 'pass'; round: number; userId: string }
 
 /** The referee's bookkeeping. Pure, so it can be tested without a network. */
@@ -68,12 +54,12 @@ export class Referee {
     this.scores = Object.fromEntries(players.map((p) => [p, 0]))
   }
 
-  /** Starts the next round with this number. */
-  nextRound(number: DuelNumber): DuelMessage {
+  /** Starts the next round with this question. */
+  nextRound(item: GameItem): DuelMessage {
     this.round += 1
     this.open = true
     this.passed.clear()
-    return { t: 'round', round: this.round, number, scores: { ...this.scores } }
+    return { t: 'round', round: this.round, item, scores: { ...this.scores } }
   }
 
   /**

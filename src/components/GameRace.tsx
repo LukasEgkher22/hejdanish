@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { numberInstruction, type NumberItem } from '../lib/numberExercises'
-import { numberDrawer } from '../lib/numberRanges'
-import { formatRaceTime, isRaceCorrect, isValidRaceTime, isValidUsername, RACE_TARGET } from '../lib/race'
+import { isGameCorrect, type GameItem, type GameTopic } from '../lib/games'
+import { formatRaceTime, isValidRaceTime, isValidUsername, RACE_TARGET } from '../lib/race'
 import {
   addFriend,
   getLeaderboard,
@@ -18,6 +17,7 @@ import { recordAnswer } from '../lib/stats'
 import { useSync } from '../lib/sync'
 import { AnswerDiff } from './AnswerDiff'
 import { AnswerInput } from './AnswerInput'
+import { GamePrompt } from './GamePrompt'
 
 type Phase = 'ready' | 'countdown' | 'running' | 'done'
 
@@ -27,20 +27,20 @@ interface Finished {
 }
 
 /**
- * The numbers race: write 10 numbers from the Mix correctly as fast as possible. A wrong answer
- * shows the solution and skips to the next number; the clock keeps running.
+ * The race: answer 10 questions of a topic correctly as fast as possible. A wrong answer shows the
+ * solution and skips to the next question; the clock keeps running.
  */
-export function NumbersRace() {
+export function GameRace({ topic }: { topic: GameTopic }) {
   const { user } = useSync()
   const [phase, setPhase] = useState<Phase>('ready')
   const [count, setCount] = useState(3)
-  const drawRef = useRef(numberDrawer())
-  const [item, setItem] = useState<NumberItem | null>(null)
+  const drawRef = useRef(topic.drawer())
+  const [item, setItem] = useState<GameItem | null>(null)
   const [input, setInput] = useState('')
   const [correct, setCorrect] = useState(0)
   const [mistakes, setMistakes] = useState(0)
-  // The last skipped number and what was written for it.
-  const [skipped, setSkipped] = useState<{ item: NumberItem; given: string } | null>(null)
+  // The last skipped question and what was written for it.
+  const [skipped, setSkipped] = useState<{ item: GameItem; given: string } | null>(null)
   const [flash, setFlash] = useState<'right' | 'wrong' | null>(null)
   const [startedAt, setStartedAt] = useState(0)
   const [now, setNow] = useState(0)
@@ -62,7 +62,7 @@ export function NumbersRace() {
   }, [user])
 
   const start = () => {
-    drawRef.current = numberDrawer()
+    drawRef.current = topic.drawer()
     setCorrect(0)
     setMistakes(0)
     setSkipped(null)
@@ -72,7 +72,7 @@ export function NumbersRace() {
     setPhase('countdown')
   }
 
-  // 3, 2, 1 … then the first number and the clock start together.
+  // 3, 2, 1 … then the first question and the clock start together.
   useEffect(() => {
     if (phase !== 'countdown') return
     const timer = setTimeout(() => {
@@ -98,7 +98,7 @@ export function NumbersRace() {
 
   const submit = () => {
     if (phase !== 'running' || !item || !input.trim()) return
-    const right = isRaceCorrect(input, item)
+    const right = isGameCorrect(input, item)
     recordAnswer(right)
     setFlash(right ? 'right' : 'wrong')
     setTimeout(() => setFlash(null), 250)
@@ -126,7 +126,9 @@ export function NumbersRace() {
   if (phase === 'countdown') {
     return (
       <div className="race">
-        <h2>Numbers race</h2>
+        <h2>
+          {topic.emoji} {topic.title}
+        </h2>
         <p className="race-countdown" aria-live="assertive">
           {count}
         </p>
@@ -147,23 +149,14 @@ export function NumbersRace() {
           <span style={{ width: `${(correct / RACE_TARGET) * 100}%` }} />
         </div>
 
-        <p className="instruction">{numberInstruction(item)}</p>
-        <p className="prompt number">
-          {item.display}
-          {item.label && <span className="sub">{item.label}</span>}
-        </p>
+        <GamePrompt item={item} />
 
-        <AnswerInput
-          value={input}
-          onChange={setInput}
-          onSubmit={submit}
-          placeholder={item.kind === 'ordinal' ? 'e.g. femte' : 'e.g. syvogfyrre'}
-        />
+        <AnswerInput value={input} onChange={setInput} onSubmit={submit} placeholder={topic.placeholder} />
 
         <div className="race-skipped" aria-live="polite">
           {skipped && (
             <>
-              <span className="muted">✗ Skipped {skipped.item.display}</span>
+              <span className="muted">✗ Skipped: {skipped.item.prompt}</span>
               <AnswerDiff given={skipped.given} accepted={skipped.item.answers} />
             </>
           )}
@@ -178,9 +171,9 @@ export function NumbersRace() {
 
   return (
     <div className="race">
-      <h2>Numbers race</h2>
       {finished ? (
         <RaceResult
+          topic={topic.id}
           finished={finished}
           signedIn={!!user}
           username={username}
@@ -189,7 +182,7 @@ export function NumbersRace() {
         />
       ) : (
         <p className="muted">
-          Write {RACE_TARGET} numbers from the Mix correctly, as fast as you can. A wrong answer is skipped (you see the
+          Answer {RACE_TARGET} questions correctly, as fast as you can. A wrong answer is skipped (you see the
           solution), but the clock keeps running. Press Enter after each answer.
         </p>
       )}
@@ -202,19 +195,21 @@ export function NumbersRace() {
       ) : username === undefined ? null : username === null ? (
         <UsernameForm onSaved={setUsername} intro="Choose a username to appear on the leaderboard." />
       ) : (
-        <Leaderboard key={boardVersion} me={user.id} username={username} onUsername={setUsername} />
+        <Leaderboard key={`${topic.id}-${boardVersion}`} topic={topic.id} me={user.id} username={username} />
       )}
     </div>
   )
 }
 
 function RaceResult({
+  topic,
   finished,
   signedIn,
   username,
   onUsername,
   onSaved,
 }: {
+  topic: string
   finished: Finished
   signedIn: boolean
   username: string | null | undefined
@@ -230,13 +225,13 @@ function RaceResult({
   useEffect(() => {
     if (!signedIn || !username || !valid || savedFor.current === finished) return
     savedFor.current = finished
-    submitRaceTime(finished.ms, finished.mistakes)
+    submitRaceTime(topic, finished.ms, finished.mistakes)
       .then((best) => {
         setSaved({ best })
         onSaved()
       })
       .catch((e) => setError(e instanceof Error ? e.message : String(e)))
-  }, [finished, signedIn, username, valid, onSaved])
+  }, [topic, finished, signedIn, username, valid, onSaved])
 
   const isBest = saved && saved.best === finished.ms
 
@@ -260,18 +255,9 @@ function RaceResult({
   )
 }
 
-export function UsernameForm({
-  intro,
-  initial = '',
-  onSaved,
-  onCancel,
-}: {
-  intro: string
-  initial?: string
-  onSaved: (name: string) => void
-  onCancel?: () => void
-}) {
-  const [name, setName] = useState(initial)
+/** For accounts made with an email address before usernames existed: choose a name for the games. */
+export function UsernameForm({ intro, onSaved }: { intro: string; onSaved: (name: string) => void }) {
+  const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -305,28 +291,23 @@ export function UsernameForm({
         <button className="primary" disabled={busy || !name.trim()}>
           Save username
         </button>
-        {onCancel && (
-          <button type="button" className="link-btn" onClick={onCancel}>
-            Cancel
-          </button>
-        )}
       </div>
       {error && <p className="form-message error">{error}</p>}
     </form>
   )
 }
 
-function Leaderboard({ me, username, onUsername }: { me: string; username: string; onUsername: (name: string) => void }) {
+/** Best times in a topic, of friends or everyone, and the friends list. */
+export function Leaderboard({ topic, me, username }: { topic: string; me: string; username: string }) {
   const [scope, setScope] = useState<'friends' | 'everyone'>('friends')
   const [rows, setRows] = useState<LeaderboardRow[] | null>(null)
   const [myRank, setMyRank] = useState<{ bestMs: number; rank: number } | null>(null)
   const [friends, setFriends] = useState<Profile[]>([])
   const [error, setError] = useState<string | null>(null)
-  const [editingName, setEditingName] = useState(false)
 
   const load = useCallback(async () => {
     try {
-      const [board, rank, list] = await Promise.all([getLeaderboard(scope), getMyRank(), listFriends()])
+      const [board, rank, list] = await Promise.all([getLeaderboard(topic, scope), getMyRank(topic), listFriends()])
       setRows(board)
       setMyRank(rank)
       setFriends(list)
@@ -334,7 +315,7 @@ function Leaderboard({ me, username, onUsername }: { me: string; username: strin
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     }
-  }, [scope])
+  }, [topic, scope])
 
   useEffect(() => {
     let cancelled = false
@@ -389,31 +370,16 @@ function Leaderboard({ me, username, onUsername }: { me: string; username: strin
       )}
 
       <p className="muted race-note">
-        You race as <strong>{username}</strong>.{' '}
-        {!editingName && (
-          <button className="link-btn inline" onClick={() => setEditingName(true)}>
-            Change
-          </button>
-        )}
+        You play as <strong>{username}</strong>.
       </p>
-      {editingName && (
-        <UsernameForm
-          intro="New username:"
-          initial={username}
-          onSaved={(name) => {
-            setEditingName(false)
-            onUsername(name)
-          }}
-          onCancel={() => setEditingName(false)}
-        />
-      )}
 
       <Friends friends={friends} onChange={load} />
     </div>
   )
 }
 
-function Friends({ friends, onChange }: { friends: Profile[]; onChange: () => void }) {
+/** The friends list with a field to add one; folded unless open. */
+export function Friends({ friends, onChange, open }: { friends: Profile[]; onChange: () => void; open?: boolean }) {
   const [name, setName] = useState('')
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -449,7 +415,7 @@ function Friends({ friends, onChange }: { friends: Profile[]; onChange: () => vo
   }
 
   return (
-    <details className="tip friends">
+    <details className="tip friends" open={open}>
       <summary>Friends ({friends.length})</summary>
       <p>Add a friend by their username. They see you on their list only if they add you too.</p>
       <form className="row" onSubmit={add}>

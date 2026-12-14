@@ -162,3 +162,72 @@ $$;
 
 revoke all on function public.submit_race_time(integer, integer) from public, anon;
 grant execute on function public.submit_race_time(integer, integer) to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
+-- Games with topics (numbers, verbs, pronouns, words of a unit): one best time per user and topic.
+-- Times saved before topics existed were all numbers. Safe to run more than once.
+
+alter table public.race_scores add column if not exists topic text not null default 'numbers';
+alter table public.race_scores drop constraint if exists race_scores_pkey;
+alter table public.race_scores add primary key (user_id, topic);
+alter table public.race_scores drop constraint if exists race_scores_topic_check;
+alter table public.race_scores add constraint race_scores_topic_check check (topic ~ '^[a-z0-9-]{1,40}$');
+drop index if exists public.race_scores_best;
+create index if not exists race_scores_topic_best on public.race_scores (topic, best_ms);
+
+drop function if exists public.submit_race_time(integer, integer);
+create or replace function public.submit_race_time(game_topic text, ms integer, wrong integer)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  uid uuid := (select auth.uid());
+  best integer;
+begin
+  if uid is null then
+    raise exception 'Not signed in';
+  end if;
+  if ms < 10000 or ms > 3600000 or wrong < 0 or wrong > 1000 then
+    raise exception 'Invalid race time';
+  end if;
+  insert into public.race_scores (user_id, topic, best_ms, mistakes)
+  values (uid, game_topic, ms, wrong)
+  on conflict (user_id, topic) do update
+    set best_ms = excluded.best_ms, mistakes = excluded.mistakes, updated_at = now()
+    where excluded.best_ms < public.race_scores.best_ms;
+  select r.best_ms into best from public.race_scores r where r.user_id = uid and r.topic = game_topic;
+  return best;
+end;
+$$;
+
+revoke all on function public.submit_race_time(text, integer, integer) from public, anon;
+grant execute on function public.submit_race_time(text, integer, integer) to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
+-- Sign-up with a username: the app sends the username along (user metadata), and this trigger
+-- creates the profile in the same step. If the username is taken in another spelling ("Lukas" vs
+-- "lukas"), the unique index fails and the whole sign-up is refused, so no account is left without
+-- a name. Accounts made with an email address (no username sent) are not touched.
+
+create or replace function public.create_profile_for_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.raw_user_meta_data ? 'username' then
+    insert into public.profiles (user_id, username) values (new.id, new.raw_user_meta_data ->> 'username');
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.create_profile_for_new_user() from public, anon, authenticated;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.create_profile_for_new_user();

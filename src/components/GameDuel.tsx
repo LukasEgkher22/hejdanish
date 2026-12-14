@@ -1,21 +1,25 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import type { RealtimeChannel } from '@supabase/supabase-js'
-import { DUEL_WIN, duelItem, duelNumber, newDuelCode, parseDuelCode, Referee, type DuelMessage, type Scores } from '../lib/duel'
-import { numberInstruction, type NumberItem } from '../lib/numberExercises'
-import { numberDrawer } from '../lib/numberRanges'
-import { isRaceCorrect } from '../lib/race'
+import { DUEL_WIN, newDuelCode, parseDuelCode, Referee, type DuelMessage, type Scores } from '../lib/duel'
+import { isGameCorrect, solutionOf, type GameItem, type GameTopic } from '../lib/games'
 import { getMyUsername } from '../lib/social'
 import { recordAnswer } from '../lib/stats'
 import { supabase } from '../lib/supabase'
 import { useSync } from '../lib/sync'
 import { AnswerInput } from './AnswerInput'
-import { UsernameForm } from './NumbersRace'
+import { GamePrompt } from './GamePrompt'
+import { UsernameForm } from './GameRace'
+
+/** What the guest learns about the topic when the game starts. */
+type TopicInfo = Extract<DuelMessage, { t: 'countdown' }>['topic']
 
 interface Player {
   userId: string
   username: string
   host: boolean
   joinedAt: number
+  /** The host's topic, so a joining friend sees what they'll play. */
+  topic?: TopicInfo | null
 }
 
 type View =
@@ -26,7 +30,7 @@ type View =
   | { name: 'point'; winner: string | null }
   | { name: 'end'; winner: string }
 
-/** How long the result of a number stays on screen before the next one. */
+/** How long the result of a question stays on screen before the next one. */
 const POINT_PAUSE_MS = 2200
 /** A guest who finds no game under a code after this long gets told so. */
 const JOIN_TIMEOUT_MS = 6000
@@ -37,11 +41,12 @@ function inviteLink(code: string): string {
 }
 
 /**
- * 1v1: both players get the same number and may try as often as they like; the first to write it
+ * 1v1: both players get the same question and may try as often as they like; the first to answer
  * correctly gets the point. Wrong tries are not marked (that would help), the input just shakes.
- * First to DUEL_WIN points wins.
+ * First to DUEL_WIN points wins. The player who creates the game picks the topic; topic is null
+ * when there is nothing to create from (joining only).
  */
-export function NumbersDuel({ joinCode }: { joinCode?: string }) {
+export function GameDuel({ topic, joinCode }: { topic: GameTopic | null; joinCode?: string }) {
   const { user } = useSync()
   const [username, setUsername] = useState<string | null | undefined>(undefined)
 
@@ -61,11 +66,11 @@ export function NumbersDuel({ joinCode }: { joinCode?: string }) {
       <div className="duel">
         <h2>1v1</h2>
         <p className="muted">
-          Play the numbers against a friend, live. Sign in first (both players need an account).
+          Play against a friend, live. Sign in first (both players need an account).
           {joinCode && (
             <>
               {' '}
-              Then open Numbers → 1v1 and join with the code <strong>{joinCode}</strong>.
+              Then open Games and join with the code <strong>{joinCode}</strong>.
             </>
           )}
         </p>
@@ -81,10 +86,10 @@ export function NumbersDuel({ joinCode }: { joinCode?: string }) {
       </div>
     )
   }
-  return <Duel me={{ id: user.id, username }} joinCode={joinCode} />
+  return <Duel me={{ id: user.id, username }} topic={topic} joinCode={joinCode} />
 }
 
-function Duel({ me, joinCode }: { me: { id: string; username: string }; joinCode?: string }) {
+function Duel({ me, topic, joinCode }: { me: { id: string; username: string }; topic: GameTopic | null; joinCode?: string }) {
   const [code, setCode] = useState<string | null>(null)
   const [isHost, setIsHost] = useState(false)
   const [players, setPlayers] = useState<Player[]>([])
@@ -94,7 +99,9 @@ function Duel({ me, joinCode }: { me: { id: string; username: string }; joinCode
   const [copied, setCopied] = useState(false)
 
   const [round, setRound] = useState(0)
-  const [item, setItem] = useState<NumberItem | null>(null)
+  const [item, setItem] = useState<GameItem | null>(null)
+  // The topic being played: the host's own, or as announced by the host.
+  const [playing, setPlaying] = useState<TopicInfo | null>(null)
   const [scores, setScores] = useState<Scores>({})
   const [input, setInput] = useState('')
   const [solved, setSolved] = useState(false)
@@ -103,29 +110,32 @@ function Duel({ me, joinCode }: { me: { id: string; username: string }; joinCode
 
   const channelRef = useRef<RealtimeChannel | null>(null)
   const refereeRef = useRef<Referee | null>(null)
-  const drawRef = useRef(numberDrawer())
+  const drawRef = useRef<(() => GameItem) | null>(null)
 
   const send = (msg: DuelMessage) => {
     void channelRef.current?.send({ type: 'broadcast', event: 'msg', payload: msg })
   }
 
-  // The referee (the player who created the game) sends the next number, or the end.
+  // The referee (the player who created the game) sends the next question, or the end.
   const nextRound = () => {
     const referee = refereeRef.current
     if (!referee) return
-    send(referee.finish() ?? referee.nextRound(duelNumber(drawRef.current())))
+    const draw = drawRef.current
+    if (!draw) return
+    send(referee.finish() ?? referee.nextRound(draw()))
   }
 
   // Every message goes through here, also the ones this player sent (broadcast self).
   const onMessage = (msg: DuelMessage) => {
     switch (msg.t) {
       case 'countdown':
+        setPlaying(msg.topic)
         setView({ name: 'countdown', count: 3 })
         if (isHost) setTimeout(nextRound, 2100)
         break
       case 'round':
         setRound(msg.round)
-        setItem(duelItem(msg.number))
+        setItem(msg.item)
         setScores(msg.scores)
         setInput('')
         setSolved(false)
@@ -153,8 +163,11 @@ function Duel({ me, joinCode }: { me: { id: string; username: string }; joinCode
 
   // The channel calls the latest version of onMessage, with the current state.
   const onMessageRef = useRef(onMessage)
+  // Switching topic in the lobby must not reconnect the game, so the channel reads it from here.
+  const topicRef = useRef(topic)
   useLayoutEffect(() => {
     onMessageRef.current = onMessage
+    topicRef.current = topic
   })
 
   // Join the game's channel: presence shows who is in the game, broadcast carries the messages.
@@ -175,7 +188,9 @@ function Duel({ me, joinCode }: { me: { id: string; username: string }; joinCode
       .on('broadcast', { event: 'msg' }, ({ payload }) => onMessageRef.current(payload as DuelMessage))
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {
-          void channel.track({ userId: me.id, username: me.username, host: isHost, joinedAt: Date.now() })
+          const t = topicRef.current
+          const info: TopicInfo | null = isHost && t ? { title: t.title, emoji: t.emoji, placeholder: t.placeholder } : null
+          void channel.track({ userId: me.id, username: me.username, host: isHost, joinedAt: Date.now(), topic: info })
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
           setError("Couldn't connect to the game. Check your internet connection and try again.")
         }
@@ -200,7 +215,7 @@ function Duel({ me, joinCode }: { me: { id: string; username: string }; joinCode
     return () => clearTimeout(timer)
   })
 
-  // The 3-2-1 on screen; the referee's first number ends it.
+  // The 3-2-1 on screen; the referee's first question ends it.
   useEffect(() => {
     if (view.name !== 'countdown' || view.count <= 1) return
     const timer = setTimeout(() => setView({ name: 'countdown', count: view.count - 1 }), 700)
@@ -238,15 +253,15 @@ function Duel({ me, joinCode }: { me: { id: string; username: string }; joinCode
   }
 
   const start = () => {
-    if (!isHost || inGame.length < 2) return
+    if (!isHost || !topic || inGame.length < 2) return
     refereeRef.current = new Referee(inGame.map((p) => p.userId))
-    drawRef.current = numberDrawer()
-    send({ t: 'countdown' })
+    drawRef.current = topic.drawer()
+    send({ t: 'countdown', topic: { title: topic.title, emoji: topic.emoji, placeholder: topic.placeholder } })
   }
 
   const submit = () => {
     if (view.name !== 'playing' || !item || solved || !input.trim()) return
-    const right = isRaceCorrect(input, item)
+    const right = isGameCorrect(input, item)
     recordAnswer(right)
     if (right) {
       setSolved(true)
@@ -293,12 +308,14 @@ function Duel({ me, joinCode }: { me: { id: string; username: string }; joinCode
       <div className="duel">
         <h2>1v1</h2>
         <p className="muted">
-          Both of you get the same number. Try as often as you like: whoever writes it correctly first gets the point.
+          Both of you get the same question. Try as often as you like: whoever answers correctly first gets the point.
           First to {DUEL_WIN} wins.
         </p>
-        <button className="primary" onClick={create}>
-          Create a game
-        </button>
+        {topic && (
+          <button className="primary" onClick={create}>
+            Create a game: {topic.emoji} {topic.title}
+          </button>
+        )}
         <form className="duel-join" onSubmit={join}>
           <label htmlFor="duel-code">or join a friend's game:</label>
           <input
@@ -322,6 +339,12 @@ function Duel({ me, joinCode }: { me: { id: string; username: string }; joinCode
     return (
       <div className="duel">
         <h2>1v1</h2>
+        {(isHost ? topic : host?.topic) && (
+          <p>
+            Topic: <strong>{isHost ? `${topic?.emoji} ${topic?.title}` : `${host?.topic?.emoji} ${host?.topic?.title}`}</strong>
+            {isHost && <span className="muted"> · you can still switch it above</span>}
+          </p>
+        )}
         {isHost ? (
           <>
             <p>Send your friend this code or the link:</p>
@@ -418,26 +441,18 @@ function Duel({ me, joinCode }: { me: { id: string; username: string }; joinCode
     )
   }
 
-  // Playing, or showing who got the last number.
+  // Playing, or showing who got the last question.
   return (
     <div className="duel">
       {scoreBar}
-      {item && (
-        <>
-          <p className="instruction">{numberInstruction(item)}</p>
-          <p className="prompt number">
-            {item.display}
-            {item.label && <span className="sub">{item.label}</span>}
-          </p>
-        </>
-      )}
+      {item && <GamePrompt item={item} />}
 
       {view.name === 'point' && item ? (
         <div className={`duel-point ${view.winner === me.id ? 'won' : view.winner ? 'lost' : ''}`} role="status">
           <strong>
             {view.winner === me.id ? 'Your point!' : view.winner ? `${nameOf(view.winner)} was faster.` : 'Skipped.'}
           </strong>{' '}
-          {item.display} = <span lang="da">{item.say}</span>
+          <span lang="da">{solutionOf(item)}</span>
         </div>
       ) : (
         <>
@@ -447,7 +462,7 @@ function Duel({ me, joinCode }: { me: { id: string; username: string }; joinCode
               onChange={setInput}
               onSubmit={submit}
               disabled={solved}
-              placeholder={item?.kind === 'ordinal' ? 'e.g. femte' : 'e.g. syvogfyrre'}
+              placeholder={playing?.placeholder}
             />
           </div>
           <p className="muted duel-status" aria-live="polite">
@@ -459,7 +474,7 @@ function Duel({ me, joinCode }: { me: { id: string; username: string }; joinCode
           </p>
           {!solved && !passed && (
             <button className="link-btn" onClick={pass}>
-              Give up on this number
+              Give up on this one
             </button>
           )}
         </>

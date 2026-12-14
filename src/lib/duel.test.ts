@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { DUEL_WIN, duelItem, duelNumber, newDuelCode, parseDuelCode, Referee } from './duel'
-import { cardinalItem, ordinalItem } from './numberExercises'
+import { DUEL_WIN, newDuelCode, parseDuelCode, Referee } from './duel'
+import type { GameItem } from './games'
 
-const n = { value: 47, kind: 'number' as const }
+const n: GameItem = { instruction: 'Write this number in Danish', prompt: '47', answers: ['syvogfyrre'] }
 
 describe('duel codes', () => {
   it('makes readable codes and parses typed ones', () => {
@@ -14,14 +14,6 @@ describe('duel codes', () => {
     expect(parseDuelCode(' k7p2 ')).toBe('K7P2')
     expect(parseDuelCode('K7P')).toBeNull()
     expect(parseDuelCode('O1AB')).toBeNull()
-  })
-})
-
-describe('duel numbers', () => {
-  it('rebuilds the same exercise on both sides', () => {
-    for (const item of [cardinalItem(47), cardinalItem(1984, true), cardinalItem(1984), ordinalItem(5)]) {
-      expect(duelItem(duelNumber(item))).toEqual(item)
-    }
   })
 })
 

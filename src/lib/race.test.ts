@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { markDifferences } from './check'
 import { cardinalItem, ordinalItem } from './numberExercises'
 import { numberDrawer } from './numberRanges'
-import { formatRaceTime, isRaceCorrect, isValidRaceTime, isValidUsername } from './race'
+import { isGameCorrect, type GameItem } from './games'
+import type { NumberItem } from './numberExercises'
+import { formatRaceTime, isValidRaceTime, isValidUsername } from './race'
+
+/** Only exactly right answers count in a game. */
+const isRaceCorrect = (input: string, n: NumberItem) =>
+  isGameCorrect(input, { instruction: '', prompt: n.display, answers: n.answers } satisfies GameItem)
 
 describe('race rules', () => {
   it('counts only exactly right answers', () => {
