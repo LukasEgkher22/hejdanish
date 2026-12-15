@@ -83,6 +83,7 @@ export function WordList({ unit }: { unit: Unit }) {
       </ul>
       <p className="legend muted">
         <span className="dot new" /> new <span className="dot learning" /> learning <span className="dot learned" /> learned
+        (right on two different days)
       </p>
     </>
   )

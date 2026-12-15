@@ -8,8 +8,15 @@ import { load, save } from './storage'
 const scheduler = fsrs(generatorParameters({ enable_fuzz: true }))
 const KEY = 'cards'
 
-/** A card plus the word's latest answers, oldest first: "1" right (or nearly), "0" wrong. */
-type WordCard = Card & { history?: string }
+/** A scheduler card plus what the app itself remembers about a word. */
+type WordCard = Card & {
+  /** The latest answers, oldest first: "1" right (or nearly), "0" wrong. */
+  history?: string
+  /** Day of the first fully right answer since the last wrong one. */
+  rightSince?: string
+  /** Fully right again on a later day than rightSince. */
+  lasting?: boolean
+}
 
 type CardStore = Record<string, WordCard>
 
@@ -37,6 +44,31 @@ function readStore(): CardStore {
 
 let store: CardStore = readStore()
 
+/** The calendar day where the learner is, e.g. "2026-12-15". */
+function dayOf(date: Date): string {
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
+}
+
+/**
+ * Whether the word was right on two different days. Cards from before this was recorded are judged
+ * by the scheduler's own data: in review, with the last answer at least a day after the one before.
+ */
+function isLasting(card: WordCard): boolean {
+  return card.lasting ?? (card.rightSince === undefined && card.state === State.Review && card.elapsed_days >= 1)
+}
+
+/** The day tracking after an answer. Typos (Hard) change nothing; a wrong answer starts over. */
+function daysAfter(card: WordCard, grade: Grade, now: Date): Pick<WordCard, 'rightSince' | 'lasting'> {
+  if (grade === Rating.Again) return { rightSince: undefined, lasting: false }
+  const before = card.state === State.Review && card.last_review ? dayOf(card.last_review) : undefined
+  const since = card.rightSince ?? before
+  const lasting = isLasting(card)
+  if (grade === Rating.Hard) return { rightSince: since, lasting }
+  const today = dayOf(now)
+  return { rightSince: since ?? today, lasting: lasting || (since !== undefined && today > since) }
+}
+
 export function getCard(id: string): Card | undefined {
   return store[id]
 }
@@ -48,7 +80,7 @@ export function getCard(id: string): Card | undefined {
 export function review(id: string, grade: Grade, now = new Date(), answers = [grade !== Rating.Again]): Card {
   const card: WordCard = store[id] ?? createEmptyCard(now)
   const history = ((card.history ?? '') + answers.map((a) => (a ? '1' : '0')).join('')).slice(-HISTORY)
-  const next: WordCard = { ...scheduler.next(card, now, grade).card, history }
+  const next: WordCard = { ...scheduler.next(card, now, grade).card, history, ...daysAfter(card, grade, now) }
   store = { ...store, [id]: next }
   save(KEY, store)
   return next
@@ -62,9 +94,13 @@ export function dueIds(ids: string[], now = new Date()): string[] {
   })
 }
 
-/** A word counts as "learned" once it has reached the review stage. */
+/**
+ * A word counts as "learned" once it was right on two different days, without a wrong answer in
+ * between. A wrong answer takes that away until it was right on two days again.
+ */
 export function isLearned(id: string): boolean {
-  return store[id]?.state === State.Review
+  const card = store[id]
+  return card !== undefined && card.state === State.Review && isLasting(card)
 }
 
 export function isSeen(id: string): boolean {
