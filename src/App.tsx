@@ -4,6 +4,7 @@ import { Account } from './components/Account'
 import { Games } from './components/Games'
 import { Helper } from './components/Helper'
 import { Home } from './components/Home'
+import { Learn } from './components/Learn'
 import { NumbersTrainer } from './components/NumbersTrainer'
 import { Practice } from './components/Practice'
 import { Review } from './components/Review'
@@ -29,6 +30,7 @@ const DUEL_CODE = takeDuelCode()
 type Screen =
   | { name: 'home' }
   | { name: 'unit'; unitId: string }
+  | { name: 'learn'; unitId: string }
   | { name: 'practice'; unitId: string }
   | { name: 'review' }
   | { name: 'numbers' }
@@ -70,7 +72,15 @@ export default function App() {
           <UnitView
             unit={unit}
             onBack={home}
+            onLearn={() => setScreen({ name: 'learn', unitId: unit.id })}
             onPractice={() => setScreen({ name: 'practice', unitId: unit.id })}
+          />
+        )}
+        {screen.name === 'learn' && unit && (
+          <Learn
+            unit={unit}
+            onPractice={() => setScreen({ name: 'practice', unitId: unit.id })}
+            onExit={() => setScreen({ name: 'unit', unitId: unit.id })}
           />
         )}
         {screen.name === 'practice' && unit && (

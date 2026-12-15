@@ -614,7 +614,7 @@ footer {
 
 .unit-steps {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   margin-bottom: 16px;
 }
@@ -1163,4 +1163,41 @@ footer {
 
 .account-friends .friends {
   margin-top: 8px;
+}
+
+/* Learn: words that fade out */
+.learn-word {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+  white-space: pre-wrap;
+  color: var(--accent);
+}
+
+/* Keeps its height, so the page doesn't jump after the first right answer. */
+.learn-praise {
+  min-height: 1.5em;
+  margin: 8px 0;
+  color: var(--good);
+}
+
+.learned-words {
+  list-style: none;
+  padding: 0;
+}
+
+.learned-words li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.3rem 0;
+}
+
+.practice .next + .back {
+  margin-left: 14px;
 }

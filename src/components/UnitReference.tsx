@@ -1,6 +1,5 @@
 import type { LearnBlock, Unit } from '../data/types'
-import { wordId } from '../data/units'
-import { getCard, isLearned } from '../lib/srs'
+import { isWordLearned, isWordSeen } from '../lib/words'
 import { SpeakButton } from './Speak'
 
 /** A small table from a unit's reference material. The first row is the header. */
@@ -65,9 +64,8 @@ export function WordList({ unit }: { unit: Unit }) {
     <>
       <ul className="words">
         {unit.words.map((w) => {
-          const id = wordId(unit.id, w.da)
           const shown = w.gender ? `${w.gender} ${w.da}` : w.da
-          const status = isLearned(id) ? 'learned' : getCard(id) ? 'learning' : 'new'
+          const status = isWordLearned(w) ? 'learned' : isWordSeen(w) ? 'learning' : 'new'
           return (
             <li key={w.da}>
               <span className={`dot ${status}`} title={status} />

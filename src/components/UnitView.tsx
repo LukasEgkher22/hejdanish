@@ -1,13 +1,22 @@
 import type { Unit } from '../data/types'
+import { learnCounts, ROUND_SIZE } from '../lib/learn'
 import { GrammarCard, WordList } from './UnitReference'
 
 interface Props {
   unit: Unit
+  onLearn: () => void
   onPractice: () => void
   onBack: () => void
 }
 
-export function UnitView({ unit, onPractice, onBack }: Props) {
+export function UnitView({ unit, onLearn, onPractice, onBack }: Props) {
+  const { total, fresh, tricky } = learnCounts(unit)
+  const learnLabel =
+    fresh > 0
+      ? `Learn ${Math.min(ROUND_SIZE, fresh)} new word${fresh === 1 ? '' : 's'}`
+      : tricky > 0
+        ? `Repeat ${Math.min(ROUND_SIZE, tricky)} tricky word${tricky === 1 ? '' : 's'}`
+        : 'All words learned'
   return (
     <section className="unit">
       <button className="link-btn back" onClick={onBack}>
@@ -31,9 +40,10 @@ export function UnitView({ unit, onPractice, onBack }: Props) {
         <a className="button" href="#learn">
           📖 1. Read first
         </a>
-        <button className="primary" onClick={onPractice}>
-          ✍️ 2. Start practice
+        <button className="primary" onClick={onLearn} disabled={fresh + tricky === 0}>
+          🌱 2. {learnLabel}
         </button>
+        <button onClick={onPractice}>✍️ 3. Start practice</button>
       </div>
 
       <div id="learn">
@@ -42,6 +52,10 @@ export function UnitView({ unit, onPractice, onBack }: Props) {
 
       <div className="card">
         <h3>Words</h3>
+        <p className="muted">
+          {total - fresh} of {total} words done once
+          {tricky > 0 && ` · ${tricky} tricky (wrong more than half of the time)`}
+        </p>
         <WordList unit={unit} />
       </div>
 

@@ -8,10 +8,16 @@ import { load, save } from './storage'
 const scheduler = fsrs(generatorParameters({ enable_fuzz: true }))
 const KEY = 'cards'
 
-type CardStore = Record<string, Card>
+/** A card plus the word's latest answers, oldest first: "1" right (or nearly), "0" wrong. */
+type WordCard = Card & { history?: string }
+
+type CardStore = Record<string, WordCard>
+
+/** How many answers per word are remembered. */
+const HISTORY = 10
 
 function readStore(): CardStore {
-  const raw = load<Record<string, Card>>(KEY, {})
+  const raw = load<CardStore>(KEY, {})
   // Dates come back from JSON as strings; turn them into Date objects again.
   const store: CardStore = {}
   for (const [rawId, card] of Object.entries(raw)) {
@@ -35,10 +41,14 @@ export function getCard(id: string): Card | undefined {
   return store[id]
 }
 
-/** Record an answer for a word and schedule its next review. */
-export function review(id: string, grade: Grade, now = new Date()): Card {
-  const card = store[id] ?? createEmptyCard(now)
-  const next = scheduler.next(card, now, grade).card
+/**
+ * Record an answer for a word and schedule its next review. `answers` says what goes into the
+ * word's history when there was more than one try (true = right).
+ */
+export function review(id: string, grade: Grade, now = new Date(), answers = [grade !== Rating.Again]): Card {
+  const card: WordCard = store[id] ?? createEmptyCard(now)
+  const history = ((card.history ?? '') + answers.map((a) => (a ? '1' : '0')).join('')).slice(-HISTORY)
+  const next: WordCard = { ...scheduler.next(card, now, grade).card, history }
   store = { ...store, [id]: next }
   save(KEY, store)
   return next
@@ -59,6 +69,11 @@ export function isLearned(id: string): boolean {
 
 export function isSeen(id: string): boolean {
   return store[id] !== undefined
+}
+
+/** The word's latest answers, e.g. "0110" (see WordCard). */
+export function answerHistory(id: string): string {
+  return store[id]?.history ?? ''
 }
 
 /** Turn an answer check into an FSRS grade. */

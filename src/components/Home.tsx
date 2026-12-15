@@ -1,9 +1,9 @@
 import type { Unit } from '../data/types'
-import { UNITS, wordId } from '../data/units'
+import { UNITS } from '../data/units'
 import { dueIds, isLearned } from '../lib/srs'
 import { hasDanishVoice } from '../lib/speech'
 import { getStats } from '../lib/stats'
-import { allWords } from '../lib/words'
+import { allWords, isWordLearned } from '../lib/words'
 
 /** Units grouped by course book, in the order they first appear; the general path comes last. */
 const SECTIONS: { title: string; units: Unit[] }[] = (() => {
@@ -70,7 +70,7 @@ export function Home({ onOpenUnit, onReview, onNumbers, onVerbs, onGames }: Prop
           <section className="units">
             {section.units.map((u) => {
               const total = u.words.length
-              const done = u.words.filter((w) => isLearned(wordId(u.id, w.da))).length
+              const done = u.words.filter(isWordLearned).length
               return (
                 <button key={u.id} className="unit-tile" onClick={() => onOpenUnit(u.id)}>
                   <span className="emoji" aria-hidden>
