@@ -15,7 +15,7 @@ export function allWords(): WordEntry[] {
 // The same word can be in several units (en by: P1, P6 and the nouns). Each has its own card, but
 // knowing the word in one unit counts everywhere.
 
-const key = (word: Word) => `${word.gender ?? ''} ${word.da}`
+const key = (word: Word) => `${word.gender ?? ''} ${word.da}${word.homonym ? ` = ${word.en}` : ''}`
 
 const IDS = new Map<string, string[]>()
 for (const { id, word } of allWords()) IDS.set(key(word), [...(IDS.get(key(word)) ?? []), id])

@@ -1,6 +1,7 @@
 import { DTG1_BOOK, DTG1_UNITS } from './dtg1'
 import { DTG1_GRAMMAR, DTG1_GRAMMAR_UNITS } from './dtg1Grammar'
 import { JOBS } from './jobs'
+import { QUESTION_WORDS_UNIT } from './questionWords'
 import type { Unit } from './types'
 
 // Original learning content for a general A1–A2 path.
@@ -652,7 +653,7 @@ function mergeInto(target: Unit, sources: Unit[]): Unit {
 export const WORD_ALIASES: Record<string, string> = {}
 
 function buildUnits(): Unit[] {
-  const book = [...DTG1_UNITS, ...DTG1_GRAMMAR_UNITS]
+  const book = [...DTG1_UNITS, ...DTG1_GRAMMAR_UNITS, QUESTION_WORDS_UNIT]
   const merged = book.map((u) => {
     const sources = TOPIC_UNITS.filter((t) => MERGED_INTO[t.id] === u.id)
     if (!sources.length) return u
@@ -666,7 +667,7 @@ function buildUnits(): Unit[] {
     return result
   })
   const standalone = STANDALONE.map((id) => ({ ...TOPIC_UNITS.find((t) => t.id === id)!, book: DTG1_GRAMMAR }))
-  const grammarOrder = ['dtg1-praep', 'pronomen', 'dtg1-verber', 'dtg1-substantiver', 'dtg1-adjektiver', 'dtg1-ordstilling', 'dtg1-lande', 'tal', 'dtg1-tid', 'dtg1-penge', 'jobs']
+  const grammarOrder = ['dtg1-praep', 'pronomen', 'spoergeord', 'dtg1-verber', 'dtg1-substantiver', 'dtg1-adjektiver', 'dtg1-ordstilling', 'dtg1-lande', 'tal', 'dtg1-tid', 'dtg1-penge', 'jobs']
   const all = [...merged, ...standalone]
   const ordered = [
     ...all.filter((u) => u.book === DTG1_BOOK),

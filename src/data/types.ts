@@ -11,6 +11,11 @@ export interface Word {
   note?: string
   /** Other accepted spellings or synonyms, e.g. "jordemor" for "jordemoder". */
   alt?: string[]
+  /**
+   * Same spelling as another word but a different meaning (hvis: "whose" and "if"). Progress is
+   * shared between units for the same word, but not with a homonym.
+   */
+  homonym?: boolean
 }
 
 export interface Cloze {

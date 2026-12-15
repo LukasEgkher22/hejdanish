@@ -14,6 +14,7 @@ import { hjem } from './hjem'
 import { jobs } from './jobs'
 import { mad } from './mad'
 import { pronomen } from './pronomen'
+import { spoergeord } from './spoergeord'
 import { tal } from './tal'
 import { tid } from './tid'
 import type { UnitContent } from './types'
@@ -34,7 +35,7 @@ const OWN: Record<string, UnitContent> = {
   'dtg1-lande': dtg1Lande,
   'dtg1-tid': dtg1Tid,
   'dtg1-penge': dtg1Penge,
-  hej, pronomen, tal, familie, mad, hjem, tid, by, arbejde, jobs, fritid, vejr }
+  hej, pronomen, spoergeord, tal, familie, mad, hjem, tid, by, arbejde, jobs, fritid, vejr }
 
 /** Book units also get the generated exercises and stories of the topic units merged into them. */
 function withMerged(own: Record<string, UnitContent>): Record<string, UnitContent> {

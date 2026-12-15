@@ -5,6 +5,7 @@ import { UNITS } from '../data/units'
 import type { Unit } from '../data/types'
 import { checkAnswer } from './check'
 import { pronomen } from './content/pronomen'
+import { spoergeord } from './content/spoergeord'
 import { numberInstruction } from './numberExercises'
 import { numberDrawer } from './numberRanges'
 import { cap, pick } from './random'
@@ -115,6 +116,26 @@ const pronouns: GameTopic = {
     }),
 }
 
+const questionWords: GameTopic = {
+  id: 'question-words',
+  title: 'Question words',
+  emoji: '❓',
+  description: 'The answer is there, the question word is missing: hvem, hvad, hvor, hvornår, hvilken …',
+  placeholder: 'e.g. hvornår',
+  drawer: () =>
+    withoutRepeats(() => {
+      const cloze = pick(spoergeord.drills ?? [])()
+      return {
+        instruction: 'Write the missing word',
+        prompt: cloze.text,
+        sub: cloze.hint || undefined,
+        danishPrompt: true,
+        answers: cloze.answers,
+        solution: fillGap(cloze.text, cloze.answers[0]),
+      }
+    }),
+}
+
 /** "___ bor i Aarhus." + "de" → "De bor i Aarhus.": capitalised at the start of a sentence. */
 export function fillGap(text: string, answer: string): string {
   return text.replace(/(^|[.!?] )___/, (_, before: string) => before + cap(answer)).replace('___', answer)
@@ -144,7 +165,7 @@ function wordsTopic(unit: Unit): GameTopic {
 }
 
 /** Topics with their own leaderboard, in the order shown. */
-export const GAME_TOPICS: GameTopic[] = [numbers, verbs, pronouns]
+export const GAME_TOPICS: GameTopic[] = [numbers, verbs, pronouns, questionWords]
 
 /** Units with enough words for a vocabulary game. */
 export const WORD_TOPICS: GameTopic[] = UNITS.filter((u) => u.words.length >= 10).map(wordsTopic)
