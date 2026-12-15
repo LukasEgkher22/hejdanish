@@ -32,6 +32,8 @@ describe('fading letters', () => {
           expect(maskedWord(word, stage), `${u.id}: ${word.da}`).toContain('_')
         }
         expect(checkWord(expectedDanish(word), word).verdict, `${u.id}: ${word.da}`).toBe('correct')
+        // Nobody has to type the dots of "både … og".
+        expect(checkWord(expectedDanish(word).replace('…', ''), word).verdict, `${u.id}: ${word.da}`).toBe('correct')
       }
     }
   })

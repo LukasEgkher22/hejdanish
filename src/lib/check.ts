@@ -15,7 +15,7 @@ export function normalize(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFC')
-    .replace(/[.,!?;:"'()]/g, '')
+    .replace(/[.,!?;:"'()…]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
 }
