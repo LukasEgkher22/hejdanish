@@ -2,6 +2,7 @@
 
 import { acceptedDanishNumbers } from '../numbers'
 import { cap, CITIES, genitive, nameDrawer, pick, pickSome, randomInt } from '../random'
+import { oneOf, sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
 interface Food {
@@ -111,21 +112,22 @@ function cafeStory(): Story {
     `På menuen står der: ${items.map((i) => `${i.da} ${i.price} kr.`).join(', ')}`,
     `The menu says: ${items.map((i) => `${i.en} ${i.price} kr.`).join(', ')}`,
   )
-  say('Tjeneren spørger: Hvad skal det være?', 'The waiter asks: What would you like?')
+  say('Tjeneren: Hvad skal det være?', 'The waiter: What would you like?')
   say(`${A}: Jeg vil gerne have ${a1.da} og ${a2.da}.`, `${A}: I would like ${a1.en} and ${a2.en}.`)
   say(`${B}: Kan jeg få ${b1.da}, tak?`, `${B}: Can I have ${b1.en}, please?`)
   say(`${B} betaler for dem begge.`, `${B} pays for both of them.`)
 
   const kroner = (n: number) => [...acceptedDanishNumbers(n), ...acceptedDanishNumbers(n).map((w) => `${w} kroner`)]
   const questions: StoryQuestion[] = [
-    ...items.map((i) => ({ q: `Hvad koster ${i.da}?`, answers: kroner(i.price), en: `How much does ${i.en} cost?` })),
-    { q: `Hvad bestiller ${B}?`, answers: [b1.da, ...b1.core], en: `What does ${B} order?` },
-    { q: `Hvor meget koster ${genitive(A)} bestilling?`, answers: kroner(a1.price + a2.price), en: `How much does ${A}'s order cost?` },
-    { q: `Hvor meget skal ${B} betale i alt?`, answers: kroner(a1.price + a2.price + b1.price), en: `How much does ${B} have to pay in total?` },
-    { q: `Hvem bestiller ${b1.da}?`, answers: [B], en: `Who orders ${b1.en}?` },
+    ...items.map((i) => ({ q: `Hvad koster ${i.da}?`, answers: kroner(i.price), full: sentences(`{${cap(i.da)}|${i.da.startsWith('en ') ? 'Den' : 'Det'}|Det} koster ${oneOf(acceptedDanishNumbers(i.price))} kroner.`), en: `How much does ${i.en} cost?` })),
+    { q: `Hvad bestiller ${B}?`, answers: [b1.da, ...b1.core], full: sentences(`{${B}|Han} {bestiller|vil {|gerne }have|skal have|får} ${oneOf([b1.da, ...b1.core])}.`), en: `What does ${B} order?` },
+    { q: `Hvor meget koster ${genitive(A)} bestilling?`, answers: kroner(a1.price + a2.price), full: sentences(`{Den|Det|${genitive(A)} bestilling} koster ${oneOf(acceptedDanishNumbers(a1.price + a2.price))} kroner.`), en: `How much does ${A}'s order cost?` },
+    { q: `Hvor meget skal ${B} betale i alt?`, answers: kroner(a1.price + a2.price + b1.price), full: sentences(`{${B}|Han} skal betale ${oneOf(acceptedDanishNumbers(a1.price + a2.price + b1.price))} kroner{| i alt}.`), en: `How much does ${B} have to pay in total?` },
+    { q: `Hvem bestiller ${b1.da}?`, answers: [B], full: sentences(`${B} bestiller ${b1.da}.`, `Det gør ${B}.`), en: `Who orders ${b1.en}?` },
     {
       q: `Hvad bestiller ingen af dem?`,
       answers: [items[3].da, ...items[3].core],
+      full: sentences(`{Ingen af dem bestiller|De bestiller ikke} ${oneOf([items[3].da, ...items[3].core])}.`),
       en: 'What does neither of them order?',
     },
   ]

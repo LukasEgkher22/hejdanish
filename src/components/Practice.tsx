@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import type { Unit } from '../data/types'
-import { checkAnswer, type CheckResult } from '../lib/check'
+import { checkAnswer, checkSentence, type CheckResult } from '../lib/check'
+import { answerCard } from '../lib/deck'
+import { splitSpeaker, splitTurns } from '../lib/dialog'
 import { buildSession, checkWord, expectedDanish, type Exercise } from '../lib/exercises'
 import { numberInstruction } from '../lib/numberExercises'
 import { gradeFor, review } from '../lib/srs'
 import { recordAnswer } from '../lib/stats'
+import { synonymHint } from '../lib/synonyms'
 import { AnswerInput } from './AnswerInput'
 import { Feedback } from './Feedback'
 import { ReadFirst } from './UnitReference'
@@ -26,6 +29,7 @@ function instructionOf(ex: Exercise): string {
     case 'cloze':
       return 'Fill in the gap'
     case 'question':
+      if (ex.full) return 'Read the text and answer in a full sentence'
       return ex.story ? 'Read the text and answer in Danish' : 'Answer in Danish'
     case 'number':
       return numberInstruction(ex.item)
@@ -46,11 +50,13 @@ function promptOf(ex: Exercise): string {
 }
 
 function expectedOf(ex: Exercise): string {
+  if (ex.kind === 'question' && ex.full) return ex.full[0]
   return ex.kind === 'toDanish' ? expectedDanish(ex.word) : ex.answers[0]
 }
 
 function check(ex: Exercise, input: string): CheckResult {
   if (ex.kind === 'toDanish') return checkWord(input, ex.word)
+  if (ex.kind === 'question' && ex.full) return checkSentence(input, { ...ex, full: ex.full })
   const result = checkAnswer(input, ex.answers)
   const almost = ex.kind === 'question' ? ex.almost : ex.kind === 'number' ? ex.item.almost : undefined
   if (result.verdict === 'wrong' && almost && checkAnswer(input, almost.answers).verdict === 'correct') {
@@ -59,21 +65,55 @@ function check(ex: Exercise, input: string): CheckResult {
   return result
 }
 
-/** The story text; with "Show in English" each sentence gets its translation after it. */
-function Story({ story, showEnglish }: { story: { da: string[]; en: string[] }; showEnglish: boolean }) {
+/**
+ * The story text. Narration runs on as a paragraph; in a dialogue every speaker gets a new row,
+ * with the name in bold. The text is never translated, only the question under it.
+ */
+function Story({ lines }: { lines: string[] }) {
   return (
     <div className="story" lang="da">
-      {story.da.map((line, i) => (
-        <span key={i}>
-          {line}{' '}
-          {showEnglish && (
-            <span className="story-en" lang="en">
-              ({story.en[i]}){' '}
-            </span>
-          )}
-        </span>
-      ))}
+      {lines.map((line, i) => {
+        const spoken = splitSpeaker(line)
+        return (
+          <span key={i} className={spoken ? 'story-line' : undefined}>
+            {spoken ? (
+              <>
+                <b>{spoken.speaker}:</b> {spoken.text}
+              </>
+            ) : (
+              line
+            )}{' '}
+          </span>
+        )
+      })}
     </div>
+  )
+}
+
+/** A short text; if two people speak, each starts on a new row with a dash. */
+function Turns({ text }: { text: string }) {
+  const turns = splitTurns(text)
+  if (turns.length === 1) return text
+  return turns.map((turn, i) => (
+    <Fragment key={i}>
+      {i > 0 && <br />}– {turn}
+    </Fragment>
+  ))
+}
+
+/** The translation of a question or gap sentence: hidden until asked for or answered. */
+function English({ text, open, onOpen }: { text: string; open: boolean; onOpen: () => void }) {
+  if (!open) {
+    return (
+      <button className="link-btn sub" onClick={onOpen}>
+        Show in English
+      </button>
+    )
+  }
+  return (
+    <span className="sub" lang="en">
+      <Turns text={text} />
+    </span>
   )
 }
 
@@ -85,6 +125,7 @@ export function Practice({ unit, onExit }: Props) {
   const [index, setIndex] = useState(0)
   const [input, setInput] = useState('')
   const [result, setResult] = useState<CheckResult | null>(null)
+  const [synonym, setSynonym] = useState<string | undefined>()
   const [showEnglish, setShowEnglish] = useState(false)
   const [mistakes, setMistakes] = useState<Mistake[]>([])
   const [correctCount, setCorrectCount] = useState(0)
@@ -94,6 +135,13 @@ export function Practice({ unit, onExit }: Props) {
 
   const submit = () => {
     if (result || !input.trim()) return
+    // Another Danish word for the same English: no mistake, just another try.
+    const hint = exercise.kind === 'toDanish' ? synonymHint(input, exercise.word) : undefined
+    setSynonym(hint)
+    if (hint) {
+      setInput('')
+      return
+    }
     const res = check(exercise, input)
     setResult(res)
     const ok = res.verdict === 'correct'
@@ -101,6 +149,7 @@ export function Practice({ unit, onExit }: Props) {
     if (ok) setCorrectCount((c) => c + 1)
     else setMistakes((m) => [...m, { prompt: promptOf(exercise), expected: expectedOf(exercise) }])
     if (exercise.kind === 'toDanish') review(exercise.wordId, gradeFor(res.verdict))
+    else if (exercise.kind !== 'number' && exercise.deckKey) answerCard(exercise.deckKey, res.verdict !== 'wrong')
   }
 
   const next = () => {
@@ -114,6 +163,7 @@ export function Practice({ unit, onExit }: Props) {
     setRound((r) => r + 1)
     setIndex(0)
     setInput('')
+    setSynonym(undefined)
     setResult(null)
     setShowEnglish(false)
     setMistakes([])
@@ -163,23 +213,17 @@ export function Practice({ unit, onExit }: Props) {
 
       {exercise.kind === 'cloze' && (
         <p className="prompt cloze" lang="da">
-          {exercise.text} {exercise.hint && <span className="hint">{exercise.hint}</span>}
-          <span className="sub">{exercise.en}</span>
+          <Turns text={exercise.text} /> {exercise.hint && <span className="hint">{exercise.hint}</span>}
+          <English text={exercise.en} open={showEnglish || !!result} onOpen={() => setShowEnglish(true)} />
         </p>
       )}
 
-      {exercise.kind === 'question' && exercise.story && <Story story={exercise.story} showEnglish={showEnglish} />}
+      {exercise.kind === 'question' && exercise.story && <Story lines={exercise.story.da} />}
 
       {exercise.kind === 'question' && (
         <p className="prompt cloze" lang="da">
           {exercise.q}
-          {showEnglish || result ? (
-            <span className="sub">{exercise.en}</span>
-          ) : (
-            <button className="link-btn sub" onClick={() => setShowEnglish(true)}>
-              Show in English
-            </button>
-          )}
+          <English text={exercise.en} open={showEnglish || !!result} onOpen={() => setShowEnglish(true)} />
         </p>
       )}
 
@@ -187,6 +231,12 @@ export function Practice({ unit, onExit }: Props) {
         <p className="prompt number">
           {exercise.item.display}
           {exercise.item.label && <span className="sub">{exercise.item.label}</span>}
+        </p>
+      )}
+
+      {synonym && (
+        <p className="feedback almost" role="status">
+          {synonym}
         </p>
       )}
 

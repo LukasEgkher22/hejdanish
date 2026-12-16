@@ -20,7 +20,8 @@ const key = (word: Word) => `${word.gender ?? ''} ${word.da}${word.homonym ? ` =
 const IDS = new Map<string, string[]>()
 for (const { id, word } of allWords()) IDS.set(key(word), [...(IDS.get(key(word)) ?? []), id])
 
-function idsOf(word: Word): string[] {
+/** The word's ids in all units that have it. */
+export function idsOf(word: Word): string[] {
   return IDS.get(key(word)) ?? []
 }
 

@@ -4,6 +4,7 @@ import { JOBS as ALL_JOBS, type Job } from '../../data/jobs'
 import { acceptedDanishNumbers, numberToDanish } from '../numbers'
 import { aOrAn, cap, CITIES, enPresent, nameDrawer, pick, pickSome, pronouns, randomInt, SUBJECTS } from '../random'
 import { DAYS, timeToDanish } from './tid'
+import { oneOf, sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
 const MODALS = [
@@ -157,29 +158,33 @@ function workStory(): Story {
   )
 
   const questions: StoryQuestion[] = [
-    { q: `Hvad arbejder ${N} som?`, answers: titles(job).flatMap((t) => [t, `som ${t}`, `${p.sub} er ${t}`]), en: `What does ${N} work as?` },
+    { q: `Hvad arbejder ${N} som?`, answers: titles(job).flatMap((t) => [t, `som ${t}`, `${p.sub} er ${t}`]), full: sentences(`{${N}|${p.Sub}} {arbejder som|er} ${oneOf(titles(job))}.`), en: `What does ${N} work as?` },
     {
       q: `Hvor mange timer arbejder ${N} om dagen?`,
       answers: [...acceptedDanishNumbers(end - start), `${numberToDanish(end - start)} timer`],
+      full: sentences(`{${N}|${p.Sub}} arbejder ${oneOf(acceptedDanishNumbers(end - start))} timer {om dagen|hver dag|}.`),
       en: `How many hours a day does ${N} work?`,
     },
     {
       q: 'Hvor lang tid tager det at komme på arbejde?',
       answers: [numberToDanish(minutes), `${numberToDanish(minutes)} minutter`, `det tager ${numberToDanish(minutes)} minutter`],
+      full: sentences(`Det tager {|{${p.sub}|${N}} }${oneOf(acceptedDanishNumbers(minutes))} minutter{| at komme på arbejde}.`),
       en: 'How long does it take to get to work?',
     },
     {
       q: `Hvor mange sprog kan ${N} tale?`,
       answers: [numberToDanish(langs.length + 1), `${numberToDanish(langs.length + 1)} sprog`],
+      full: sentences(`{${N}|${p.Sub}} {kan tale|taler} ${oneOf(acceptedDanishNumbers(langs.length + 1))} sprog.`),
       en: `How many languages can ${N} speak?`,
     },
     {
       q: `Hvilken dag har ${N} møde med chefen?`,
       answers: [meetingDay.da, `om ${meetingDay.da}en`, `hver ${meetingDay.da}`, `på ${meetingDay.da}`],
+      full: sentences(`{${N}|${p.Sub}} har møde {med {sin chef|chefen} |}{om ${meetingDay.da}en|hver ${meetingDay.da}|på ${meetingDay.da}}.`, `{Om ${meetingDay.da}en|Hver ${meetingDay.da}|På ${meetingDay.da}} har {${p.sub}|${N}} møde{| med {sin chef|chefen}}.`, `Det {er|har {${p.sub}|${N}}} {om ${meetingDay.da}en|hver ${meetingDay.da}|på ${meetingDay.da}}.`),
       en: `Which day does ${N} have a meeting with the boss?`,
     },
-    { q: `Hvor vil ${N} gerne arbejde?`, answers: [`i ${city2}`, city2], en: `Where would ${N} like to work?` },
-    { q: `Hvor arbejder ${N} nu?`, answers: [`i ${city}`, city, job.place, `${job.place} i ${city}`], en: `Where does ${N} work now?` },
+    { q: `Hvor vil ${N} gerne arbejde?`, answers: [`i ${city2}`, city2], full: sentences(`{${N}|${p.Sub}} vil gerne {arbejde|have {|et }{|nyt }{job|arbejde}} i ${city2}.`), en: `Where would ${N} like to work?` },
+    { q: `Hvor arbejder ${N} nu?`, answers: [`i ${city}`, city, job.place, `${job.place} i ${city}`], full: sentences(`{${N}|${p.Sub}} arbejder {|nu }{i ${city}|${job.place} i ${city}|${job.place}}{| nu}.`), en: `Where does ${N} work now?` },
   ]
   return { da, en, questions }
 }

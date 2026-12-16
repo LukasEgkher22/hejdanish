@@ -5,6 +5,7 @@ import { ADJECTIVES, COUNTRIES, NOUNS, VERBS } from '../../data/dtg1Lists'
 import { acceptedDanishNumbers, numberToDanish } from '../numbers'
 import { nameDrawer, pick, randomInt, type Sex, pronouns } from '../random'
 import { DAYS } from './tid'
+import { oneOf, sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
 // ---------- Prepositions ----------
@@ -150,12 +151,12 @@ function weekPrepStory(): Story {
     da,
     en,
     questions: [
-      { q: `Hvor bor ${n}?`, answers: [`${home.prep} ${home.place}`, home.place, `${p.sub} bor ${home.prep} ${home.place}`], en: `Where does ${n} live?` },
-      { q: `Hvor arbejder ${p.sub}?`, answers: [`${work.prep} ${work.place}`, `${p.sub} arbejder ${work.prep} ${work.place}`], en: `Where does ${p.en} work?` },
-      { q: `Hvad går ${p.sub} til om mandagen?`, answers: [sport.place, `til ${sport.place}`, `${p.sub} går til ${sport.place}`], en: `What does ${p.en} do on Mondays?` },
-      { q: `Hvor var ${p.sub} i tirsdags?`, answers: [`hos ${doctor.da}`, `${p.sub} var hos ${doctor.da}`], en: `Where was ${p.en} last Tuesday?`, almost: { answers: [`til ${doctor.da}`], hint: 'No movement – use hos.' } },
-      { q: `Hvor skal ${p.sub} hen på fredag?`, answers: [`${evening.prep} ${evening.place}`, `${p.sub} skal ${evening.prep} ${evening.place}`], en: `Where is ${p.en} going on Friday?` },
-      { q: `Hvor skal ${p.sub} hen i weekenden?`, answers: ['hjem til sin mor', 'til sin mor', 'hjem til hendes mor', 'hjem til hans mor', 'til sin mor'], en: `Where is ${p.en} going at the weekend?` },
+      { q: `Hvor bor ${n}?`, answers: [`${home.prep} ${home.place}`, home.place, `${p.sub} bor ${home.prep} ${home.place}`], full: sentences(`{${n}|${p.Sub}} bor ${home.prep} ${home.place}{| i København}.`), en: `Where does ${n} live?` },
+      { q: `Hvor arbejder ${p.sub}?`, answers: [`${work.prep} ${work.place}`, `${p.sub} arbejder ${work.prep} ${work.place}`], full: sentences(`{${p.Sub}|${n}} arbejder ${work.prep} ${work.place}.`), en: `Where does ${p.en} work?` },
+      { q: `Hvad går ${p.sub} til om mandagen?`, answers: [sport.place, `til ${sport.place}`, `${p.sub} går til ${sport.place}`], full: sentences(`{${p.Sub}|${n}} går til ${sport.place}{| om mandagen}.`, `Om mandagen går {${p.sub}|${n}} til ${sport.place}.`), en: `What does ${p.en} do on Mondays?` },
+      { q: `Hvor var ${p.sub} i tirsdags?`, answers: [`hos ${doctor.da}`, `${p.sub} var hos ${doctor.da}`], full: sentences(`{${p.Sub}|${n}} var hos ${doctor.da}{| i tirsdags}.`, `I tirsdags var {${p.sub}|${n}} hos ${doctor.da}.`), en: `Where was ${p.en} last Tuesday?`, almost: { answers: [`til ${doctor.da}`], hint: 'No movement – use hos.' } },
+      { q: `Hvor skal ${p.sub} hen på fredag?`, answers: [`${evening.prep} ${evening.place}`, `${p.sub} skal ${evening.prep} ${evening.place}`], full: sentences(`{${p.Sub}|${n}} skal {|på fredag }${evening.prep} ${evening.place}{| på fredag}{| med en kollega}.`, `På fredag skal {${p.sub}|${n}} ${evening.prep} ${evening.place}{| med en kollega}.`), en: `Where is ${p.en} going on Friday?` },
+      { q: `Hvor skal ${p.sub} hen i weekenden?`, answers: ['hjem til sin mor', 'til sin mor', 'hjem til hendes mor', 'hjem til hans mor', 'til sin mor'], full: sentences(`{${p.Sub}|${n}} skal {hjem |}til sin mor{| i weekenden}.`, `I weekenden skal {${p.sub}|${n}} {hjem |}til sin mor.`), en: `Where is ${p.en} going at the weekend?` },
     ],
   }
 }
@@ -355,7 +356,7 @@ function shortAnswerQuestion(): StoryQuestion {
 function shortAnswerVerbDrill(): GeneratedCloze {
   const v = pick(SA_VERBS)
   const s = pick(SA_PEOPLE)
-  return { text: `${v.q} ${s.q} ${v.rest}? Ja, det ___ ${s.a}.`, hint: '(short answer)', en: 'Short answer: repeat kan/vil/skal/må/har/er, otherwise gør (past: gjorde).', answers: [v.short] }
+  return { text: `${v.q} ${s.q} ${v.rest}? – Ja, det ___ ${s.a}.`, hint: '(short answer)', en: 'Short answer: repeat kan/vil/skal/må/har/er, otherwise gør (past: gjorde).', answers: [v.short] }
 }
 
 /** Inversion: two gaps, verb + subject. */
@@ -523,7 +524,9 @@ function kosterBliverDrill(): GeneratedCloze {
 function changeStory(): Story {
   const { say, da, en } = storyWriter()
   const name = nameDrawer()
-  const n = name(Math.random() < 0.5 ? 'f' : 'm')
+  const sex: Sex = Math.random() < 0.5 ? 'f' : 'm'
+  const n = name(sex)
+  const p = pronouns(sex)
   const items = [
     { da: 'en kop kaffe', price: randomInt(30, 45) },
     { da: 'et stykke kage', price: randomInt(35, 55) },
@@ -543,7 +546,7 @@ function changeStory(): Story {
 
   say(`${n} er på café på ${street}.`, `${n} is at a café on ${street}.`)
   items.forEach((i) => say(`${i.da[0].toUpperCase()}${i.da.slice(1)} koster ${i.price} kroner.`, `${i.da} costs ${i.price} kroner.`))
-  say(`"Det bliver ${total} kroner," siger tjeneren. "Skal det være kontant eller med dankort?"`, `"That comes to ${total} kroner," says the waiter. "Cash or card?"`)
+  say(`Tjeneren: Det bliver ${total} kroner. Skal det være kontant eller med dankort?`, `The waiter: That comes to ${total} kroner. Cash or card?`)
   if (pays === 'kontant') {
     say(`${n} betaler kontant med en tohundredkroneseddel.`, `${n} pays cash with a 200-krone note.`)
   } else {
@@ -552,16 +555,17 @@ function changeStory(): Story {
   say(`Bagefter går ${n} hjem. ${n} bor på ${street} ${no}, ${floor}. ${side.short}`, `Afterwards ${n} goes home. ${n} lives at ${street} ${no}, floor ${floor} ${side.da === 'til højre' ? 'right' : 'left'}.`)
 
   const qs: StoryQuestion[] = [
-    { q: 'Hvad bliver det i alt?', answers: [...acceptedDanishNumbers(total), ...acceptedDanishNumbers(total).map((w) => `${w} kroner`), `${total} kroner`], en: 'What is the total?' },
-    { q: `Hvordan betaler ${n}?`, answers: pays === 'kontant' ? ['kontant', 'med kontanter'] : ['med dankort', 'dankort', 'med kort'], en: `How does ${n} pay?` },
-    { q: `Hvilken sal bor ${n} på?`, answers: [floorWords[floor], `${floorWords[floor]} sal`, `på ${floorWords[floor]} sal`, `på ${floorWords[floor]}`], en: `Which floor does ${n} live on?` },
-    { q: 'Til højre eller til venstre?', answers: [side.da], en: 'On the right or on the left?' },
+    { q: 'Hvad bliver det i alt?', answers: [...acceptedDanishNumbers(total), ...acceptedDanishNumbers(total).map((w) => `${w} kroner`), `${total} kroner`], full: sentences(`Det {bliver|koster} ${oneOf(acceptedDanishNumbers(total))} kroner{| i alt}.`), en: 'What is the total?' },
+    { q: `Hvordan betaler ${n}?`, answers: pays === 'kontant' ? ['kontant', 'med kontanter'] : ['med dankort', 'dankort', 'med kort'], full: pays === 'kontant' ? sentences(`{${n}|${p.Sub}} betaler {kontant|med kontanter}.`) : sentences(`{${n}|${p.Sub}} betaler med {dankort|kort}.`), en: `How does ${n} pay?` },
+    { q: `Hvilken sal bor ${n} på?`, answers: [floorWords[floor], `${floorWords[floor]} sal`, `på ${floorWords[floor]} sal`, `på ${floorWords[floor]}`], full: sentences(`{${n}|${p.Sub}} bor på ${floorWords[floor]} sal{| ${side.da}}.`), en: `Which floor does ${n} live on?` },
+    { q: `Bor ${n} til højre eller til venstre?`, answers: [side.da], full: sentences(`{${n}|${p.Sub}} bor ${side.da}.`), en: `Does ${n} live on the right or on the left?` },
   ]
   if (pays === 'kontant') {
     const change = paid - total
     qs.push({
       q: `Hvor mange penge får ${n} tilbage?`,
       answers: [...acceptedDanishNumbers(change), ...acceptedDanishNumbers(change).map((w) => `${w} kroner`), `${change} kroner`, String(change)],
+      full: sentences(`{${n}|${p.Sub}} får ${oneOf(acceptedDanishNumbers(change))} kroner tilbage.`),
       en: `How much change does ${n} get back?`,
     })
   }

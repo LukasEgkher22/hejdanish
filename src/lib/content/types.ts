@@ -11,6 +11,11 @@ export interface GeneratedCloze {
 }
 
 export interface StoryQuestion extends Question {
+  /**
+   * Accepted full sentences (see sentences.ts). With these, `answers` are the short answers: right,
+   * but the learner is asked for a whole sentence.
+   */
+  full?: string[]
   /** Answers that are not wrong but not precise enough, with a hint. */
   almost?: { answers: string[]; hint: string }
 }

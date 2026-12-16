@@ -3,6 +3,7 @@ import type { CheckResult } from '../lib/check'
 import { checkWord, shuffle } from '../lib/exercises'
 import { dueIds, dueLabel, gradeFor, review } from '../lib/srs'
 import { recordAnswer } from '../lib/stats'
+import { synonymHint } from '../lib/synonyms'
 import { allWords } from '../lib/words'
 import { AnswerInput } from './AnswerInput'
 import { Feedback } from './Feedback'
@@ -17,6 +18,7 @@ export function Review({ onExit }: { onExit: () => void }) {
   const [index, setIndex] = useState(0)
   const [input, setInput] = useState('')
   const [result, setResult] = useState<CheckResult | null>(null)
+  const [synonym, setSynonym] = useState<string | undefined>()
   const [nextInfo, setNextInfo] = useState('')
 
   if (queue.length === 0) {
@@ -47,6 +49,13 @@ export function Review({ onExit }: { onExit: () => void }) {
 
   const submit = () => {
     if (result || !input.trim()) return
+    // Another Danish word for the same English: no mistake, just another try.
+    const hint = synonymHint(input, word)
+    setSynonym(hint)
+    if (hint) {
+      setInput('')
+      return
+    }
     const res = checkWord(input, word)
     setResult(res)
     recordAnswer(res.verdict === 'correct')
@@ -70,6 +79,12 @@ export function Review({ onExit }: { onExit: () => void }) {
       </div>
       <p className="instruction">{word.gender ? 'Write in Danish, with en or et' : 'Write in Danish'}</p>
       <p className="prompt">{word.en}</p>
+
+      {synonym && (
+        <p className="feedback almost" role="status">
+          {synonym}
+        </p>
+      )}
 
       <AnswerInput value={input} onChange={setInput} onSubmit={result ? next : submit} disabled={!!result} />
 

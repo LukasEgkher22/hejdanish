@@ -5,6 +5,7 @@ import { JOBS, type Job } from '../../data/jobs'
 import { numberToDanish } from '../numbers'
 import { aOrAn, CITIES, nameDrawer, pick, pickSome, pronouns, randomInt, type Sex } from '../random'
 import { COUNTRIES } from './hej'
+import { oneOf, sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
 const WITH_PLACE = JOBS.filter((j): j is Job & { place: string; placeEn: string } => !!j.place && !!j.placeEn)
@@ -185,49 +186,58 @@ function classStory(): Story {
 
   const p1 = pronouns(s1.sex)
   const p2 = pronouns(s2.sex)
+  const p3 = pronouns(s3.sex)
   const questions: StoryQuestion[] = [
     {
       q: `Hvad arbejder ${s1.name} som?`,
       answers: titles(job1).flatMap((t) => [t, `som ${t}`, `${p1.sub} er ${t}`]),
+      full: sentences(`{${s1.name}|${p1.Sub}} {arbejder som|er} ${oneOf(titles(job1))}.`),
       en: `What does ${s1.name} work as?`,
       almost: noArticle(job1, `${p1.sub} er `),
     },
     {
       q: `Hvor arbejder ${s1.name}?`,
       answers: [job1.place, job1.place.split(' ').slice(1).join(' ')],
+      full: sentences(`{${s1.name}|${p1.Sub}} arbejder ${job1.place}.`),
       en: `Where does ${s1.name} work?`,
     },
     {
       q: `Hvad er ${s2.name} uddannet som?`,
       answers: titles(trained).flatMap((t) => [t, `${p2.sub} er uddannet ${t}`, `uddannet ${t}`]),
+      full: sentences(`{${s2.name}|${p2.Sub}} er uddannet {|som }${oneOf(titles(trained))}.`),
       en: `What did ${s2.name} train as?`,
       almost: noArticle(trained),
     },
     {
       q: `Hvad arbejder ${s2.name} som i Danmark?`,
       answers: titles(sideJob).flatMap((t) => [t, `som ${t}`, `${p2.sub} arbejder som ${t}`]),
+      full: sentences(`{${s2.name}|${p2.Sub}} {arbejder som|er} ${oneOf(titles(sideJob))}{| i Danmark}.`),
       en: `What does ${s2.name} work as in Denmark?`,
       almost: noArticle(sideJob),
     },
     {
       q: `Hvad læser ${s3.name} til?`,
       answers: titles(studies).flatMap((t) => [t, `til ${t}`]),
+      full: sentences(`{${s3.name}|${p3.Sub}} {læser|studerer} til ${oneOf(titles(studies))}.`),
       en: `What is ${s3.name} studying to become?`,
       almost: noArticle(studies),
     },
     {
       q: 'Hvem er studerende?',
       answers: [s3.name],
+      full: sentences(`${s3.name} er studerende.`, `Det er ${s3.name}.`),
       en: 'Who is a student?',
     },
     {
       q: `Hvem kommer fra ${s2.country.da}?`,
       answers: [s2.name],
+      full: sentences(`${s2.name} {kommer|er} fra ${s2.country.da}.`, `Det gør ${s2.name}.`),
       en: `Who comes from ${s2.country.en}?`,
     },
     {
       q: `Om hvor mange år er ${s3.name} færdig?`,
       answers: [numberToDanish(years), `${numberToDanish(years)} år`, `om ${numberToDanish(years)} år`],
+      full: sentences(`{${s3.name}|${p3.Sub}} er færdig om ${numberToDanish(years)} år.`, `Om ${numberToDanish(years)} år er {${p3.sub}|${s3.name}} færdig.`),
       en: `In how many years will ${s3.name} finish?`,
     },
   ]

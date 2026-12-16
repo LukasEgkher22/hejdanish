@@ -523,9 +523,8 @@ footer {
   line-height: 1.6;
 }
 
-.story-en {
-  color: var(--muted);
-  font-size: 0.9rem;
+.story-line {
+  display: block;
 }
 
 .feedback {

@@ -1,5 +1,7 @@
 // Checks a typed answer against the accepted answers and gives friendly feedback.
 
+import { numberToDanish } from './numbers'
+
 export type Verdict = 'correct' | 'almost' | 'wrong'
 
 export interface CheckResult {
@@ -70,6 +72,60 @@ export function checkAnswer(input: string, accepted: string[]): CheckResult {
     return { verdict: 'almost', expected, hint: 'Very close, check the spelling.' }
   }
 
+  return { verdict: 'wrong', expected }
+}
+
+/** Digits written as Danish words: "Hun er 30 år" → "Hun er tredive år". */
+function numbersAsWords(text: string): string {
+  return text.replace(/\d{1,4}/g, (digits) => ` ${numberToDanish(Number(digits))} `)
+}
+
+const NEGATION = /(^| )(ikke|aldrig|ingen)( |$)/
+
+/**
+ * Checks an answer that should be a full sentence. There are always more ways to say something than
+ * the list knows, so a right short answer, or an unknown sentence with the right answer in it,
+ * counts as almost right and shows a model sentence.
+ */
+export function checkSentence(
+  input: string,
+  { full, answers, almost }: { full: string[]; answers: string[]; almost?: { answers: string[]; hint: string } },
+): CheckResult {
+  const given = normalize(input)
+  // The model sentence: the one closest to what was written, or the first for a short answer.
+  const expected = given.includes(' ')
+    ? full.reduce((best, s) => (editDistance(normalize(s), given) < editDistance(normalize(best), given) ? s : best))
+    : full[0]
+
+  const result = checkAnswer(input, full)
+  if (result.verdict !== 'wrong') return { ...result, expected }
+
+  const inWords = numbersAsWords(input)
+  if (inWords !== input && checkAnswer(inWords, full).verdict === 'correct') {
+    return { verdict: 'almost', expected, hint: 'Right! Now write the number in words.' }
+  }
+
+  const short = checkAnswer(inWords, [...answers, ...answers.map(numbersAsWords)]).verdict
+  if (short === 'correct') return { verdict: 'almost', expected, hint: 'Right, but answer in a full sentence.' }
+  if (almost && checkAnswer(inWords, almost.answers).verdict === 'correct') {
+    return { verdict: 'almost', expected, hint: almost.hint }
+  }
+  if (short === 'almost') {
+    return { verdict: 'almost', expected, hint: 'Very close. Check the spelling, and answer in a full sentence.' }
+  }
+
+  // The longest short answer inside the sentence: "en lærer" says more than "lærer".
+  const words = ` ${normalize(inWords)} `
+  const found = [...answers, ...(almost?.answers ?? [])]
+    .filter((a) => normalize(a).length > 2 && normalize(a) !== 'nej' && words.includes(` ${normalize(a)} `))
+    .sort((a, b) => b.length - a.length)[0]
+  if (found && NEGATION.test(given) === NEGATION.test(normalize(full[0]))) {
+    const hint =
+      almost && !answers.includes(found)
+        ? almost.hint
+        : 'The right answer is in there. Your sentence may be fine too, compare it with this one.'
+    return { verdict: 'almost', expected, hint }
+  }
   return { verdict: 'wrong', expected }
 }
 

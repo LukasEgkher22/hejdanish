@@ -1,7 +1,8 @@
 // Hej! Present tense, pronouns, question words, greetings and a first conversation.
 
 import { numberToDanish } from '../numbers'
-import { cap, CITIES, enPresent, nameDrawer, pick, randomInt, SUBJECTS, type Subject } from '../random'
+import { cap, CITIES, enPresent, nameDrawer, pick, pronouns, randomInt, SUBJECTS, type Subject } from '../random'
+import { sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
 export const COUNTRIES = [
@@ -168,7 +169,10 @@ function meetingStory(): Story {
   const { say, da, en } = storyWriter()
   const aSex = pick(['f', 'm'] as const)
   const A = draw(aSex)
-  const B = draw(pick(['f', 'm'] as const))
+  const bSex = pick(['f', 'm'] as const)
+  const B = draw(bSex)
+  const a = pronouns(aSex)
+  const b = pronouns(bSex)
   const country = pick(COUNTRIES)
   const city = pick(CITIES)
   const bCity = pick(CITIES.filter((c) => c !== city))
@@ -193,13 +197,13 @@ function meetingStory(): Story {
   say(`${B}: Du taler rigtig godt dansk!`, `${B}: You speak really good Danish!`)
 
   const questions: StoryQuestion[] = [
-    { q: `Hvor kommer ${A} fra?`, answers: [country.da, `fra ${country.da}`], en: `Where does ${A} come from?` },
-    { q: `Hvilket sprog taler man i ${country.da}?`, answers: [country.lang], en: `Which language do people speak in ${country.en}?` },
-    { q: `Hvad arbejder ${A} som?`, answers: [job.da, `som ${job.da}`, `${aSex === 'f' ? 'hun' : 'han'} er ${job.da}`], en: `What does ${A} work as?` },
-    { q: `Hvor mange år har ${A} boet i ${city}?`, answers: [years === 1 ? 'et' : numberToDanish(years), `${years === 1 ? 'et' : numberToDanish(years)} år`], en: `How many years has ${A} lived in ${city}?` },
-    { q: `Hvor kommer ${B} fra?`, answers: [bCity, `fra ${bCity}`], en: `Where does ${B} come from?` },
-    { q: `Hvad laver ${B} i ${city}?`, answers: ['studerer', 'han studerer', 'hun studerer', 'studere'], en: `What does ${B} do in ${city}?` },
-    { q: `Hvor mødes ${A} og ${B}?`, answers: ['til en fest', 'en fest', `til en fest i ${city}`, `i ${city}`], en: `Where do ${A} and ${B} meet?` },
+    { q: `Hvor kommer ${A} fra?`, answers: [country.da, `fra ${country.da}`], full: sentences(`{${A}|${a.Sub}} {kommer|er} fra ${country.da}.`), en: `Where does ${A} come from?` },
+    { q: `Hvilket sprog taler man i ${country.da}?`, answers: [country.lang], full: sentences(`{Man|De} taler ${country.lang}{| i ${country.da}}.`, `I ${country.da} taler {man|de} ${country.lang}.`), en: `Which language do people speak in ${country.en}?` },
+    { q: `Hvad arbejder ${A} som?`, answers: [job.da, `som ${job.da}`, `${aSex === 'f' ? 'hun' : 'han'} er ${job.da}`], full: sentences(`{${A}|${a.Sub}} {arbejder som|er} ${job.da}.`), en: `What does ${A} work as?` },
+    { q: `Hvor mange år har ${A} boet i ${city}?`, answers: [years === 1 ? 'et' : numberToDanish(years), `${years === 1 ? 'et' : numberToDanish(years)} år`], full: sentences(`{${A}|${a.Sub}} har boet {i ${city}|der} i ${years === 1 ? 'et' : numberToDanish(years)} år.`), en: `How many years has ${A} lived in ${city}?` },
+    { q: `Hvor kommer ${B} fra?`, answers: [bCity, `fra ${bCity}`], full: sentences(`{${B}|${b.Sub}} {kommer|er} fra ${bCity}.`), en: `Where does ${B} come from?` },
+    { q: `Hvad laver ${B} i ${city}?`, answers: ['studerer', 'han studerer', 'hun studerer', 'studere'], full: sentences(`{${B}|${b.Sub}} {studerer|læser}{| i ${city}| der}.`), en: `What does ${B} do in ${city}?` },
+    { q: `Hvor mødes ${A} og ${B}?`, answers: ['til en fest', 'en fest', `til en fest i ${city}`, `i ${city}`], full: sentences(`{De|${A} og ${B}} mødes {til en fest{| i ${city}}|i ${city}}.`), en: `Where do ${A} and ${B} meet?` },
   ]
   return { da, en, questions }
 }

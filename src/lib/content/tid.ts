@@ -1,8 +1,9 @@
 // Tid og dage: days, months, telling the time, time prepositions and a weekly schedule.
 
-import { numberToDanish } from '../numbers'
+import { acceptedDanishNumbers, numberToDanish } from '../numbers'
 import { MONTHS } from '../numberExercises'
 import { nameDrawer, pick, pickSome, pronouns, randomInt } from '../random'
+import { oneOf, sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
 export const DAYS = [
@@ -225,28 +226,33 @@ function weekStory(): Story {
     {
       q: `Hvor mange timer arbejder ${N} på mandag?`,
       answers: [numberToDanish(end - start), `${numberToDanish(end - start)} timer`],
+      full: sentences(`{${N}|${p.Sub}} arbejder ${oneOf(acceptedDanishNumbers(end - start))} timer{| på mandag}.`, `På mandag arbejder {${p.sub}|${N}} ${oneOf(acceptedDanishNumbers(end - start))} timer.`),
       en: `How many hours does ${N} work on Monday?`,
     },
     {
       q: `Hvilken dag holder ${N} fri?`,
       answers: [dayOff.da, `på ${dayOff.da}`, `${p.sub} holder fri på ${dayOff.da}`],
+      full: sentences(`{${N}|${p.Sub}} holder fri på ${dayOff.da}.`, `På ${dayOff.da} holder {${p.sub}|${N}} fri.`, `Det {er|gør {${p.sub}|${N}}} på ${dayOff.da}.`),
       en: `Which day does ${N} have off?`,
     },
     ...plans.flatMap((plan) => [
       {
         q: `Hvilken dag ${plan.q} ${N}${plan.rest ? ` ${plan.rest}` : ''}?`,
         answers: [plan.day.da, `på ${plan.day.da}`],
+        full: sentences(`{${N}|${p.Sub}} ${plan.da} på ${plan.day.da}.`, `På ${plan.day.da} ${plan.q} {${p.sub}|${N}} ${plan.rest}.`, `Det {er|gør {${p.sub}|${N}}} på ${plan.day.da}.`),
         en: `Which day does ${N} ${plan.enBase}?`,
       },
       {
         q: `Hvad er klokken, når ${N} ${plan.da}?`,
         answers: clockAnswers(plan.time),
+        full: sentences(`{Klokken|Den} er ${oneOf(plan.time)}.`),
         en: `What time is it when ${N} ${plan.en}?`,
       },
     ]),
     {
       q: `Hvad laver ${N} på ${dayOff.da}?`,
       answers: ['holder fri', `${p.sub} holder fri`, 'sover længe', `${p.sub} sover længe`, 'holder fri og sover længe', `${p.sub} holder fri og sover længe`],
+      full: sentences(`{${p.Sub}|${N}} {holder fri{| og sover længe}|sover længe{| og holder fri}}{| på ${dayOff.da}}.`, `På ${dayOff.da} {holder {${p.sub}|${N}} fri{| og sover længe}|sover {${p.sub}|${N}} længe}.`),
       en: `What does ${N} do on ${dayOff.en}?`,
     },
   ]

@@ -3,20 +3,31 @@
 import type { Unit } from '../data/types'
 import { CONTENT } from './content'
 import type { GeneratedCloze, StoryQuestion } from './content/types'
-import { pick, randomInt, shuffled } from './random'
+import { drawCards } from './deck'
+import { pick, shuffled } from './random'
+
+/** A written question carries its key in the deck; a generated one is new every time. */
+export type SessionQuestion = StoryQuestion & { deckKey?: string }
+
+export function deckKey(unit: Unit, text: string): string {
+  return `${unit.id}|${text}`
+}
 
 /** `count` questions for a unit, without duplicates. */
-export function unitQuestions(unit: Unit, count: number): StoryQuestion[] {
+export function unitQuestions(unit: Unit, count: number): SessionQuestion[] {
   const generators = CONTENT[unit.id]?.questions ?? []
-  const pool: StoryQuestion[] = [...unit.questions]
-  const chosen: StoryQuestion[] = []
+  const pool: SessionQuestion[] = drawCards(unit.questions, (q) => deckKey(unit, q.q), count).map((q) => ({
+    ...q,
+    deckKey: deckKey(unit, q.q),
+  }))
+  const chosen: SessionQuestion[] = []
   const seen = new Set<string>()
   let attempts = 0
   while (chosen.length < count && attempts++ < 50) {
     const useGenerated = generators.length > 0 && (pool.length === 0 || Math.random() < 0.6)
-    let q: StoryQuestion | undefined
+    let q: SessionQuestion | undefined
     if (useGenerated) q = pick(generators)()
-    else if (pool.length > 0) q = pool.splice(randomInt(0, pool.length - 1), 1)[0]
+    else if (pool.length > 0) q = pool.shift()
     if (!q) break
     if (seen.has(q.q)) continue
     seen.add(q.q)

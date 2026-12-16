@@ -403,7 +403,7 @@ const TOPIC_UNITS: Unit[] = [
       { da: 'bager', en: 'bakery / baker', gender: 'en' },
       { da: 'apotek', en: 'pharmacy', gender: 'et' },
       { da: 'venstre', en: 'left' },
-      { da: 'højre', en: 'right' },
+      { da: 'højre', en: 'right (opposite of left)' },
       { da: 'ligeud', en: 'straight ahead' },
       { da: 'tæt på', en: 'close to' },
       { da: 'langt væk', en: 'far away' },

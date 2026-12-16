@@ -6,15 +6,17 @@ import { wordId } from '../data/units'
 import { checkAnswer, normalize, type CheckResult } from './check'
 import { CONTENT } from './content'
 import { randomBeginnerItem, type NumberItem } from './numberExercises'
-import { unitDrills, unitQuestions } from './questions'
-import { shuffled } from './random'
-import { getCard } from './srs'
+import { drawCards } from './deck'
+import { deckKey, unitDrills, unitQuestions } from './questions'
+import { saveRecent, shuffled } from './random'
+import { getCard, isSeen, timesRight } from './srs'
+import { idsOf } from './words'
 
 export type Exercise =
   /** English word → write the Danish word (nouns with en/et). */
   | { kind: 'toDanish'; wordId: string; word: Word }
-  /** Danish sentence with a gap. */
-  | { kind: 'cloze'; text: string; hint?: string; en: string; answers: string[] }
+  /** Danish sentence with a gap. A fixed one carries its key in the deck (see deck.ts). */
+  | { kind: 'cloze'; text: string; hint?: string; en: string; answers: string[]; deckKey?: string }
   /**
    * A question in Danish, answered in Danish. Story questions carry the story text, and
    * `almost` lists answers that are not wrong but not precise enough (e.g. "tante" for "moster").
@@ -24,8 +26,11 @@ export type Exercise =
       q: string
       en: string
       answers: string[]
+      /** Story questions: the full sentences that count as correct; `answers` are then only almost right. */
+      full?: string[]
       almost?: { answers: string[]; hint: string }
       story?: { da: string[]; en: string[] }
+      deckKey?: string
     }
   /** A number or ordinal shown in digits → write it in Danish. */
   | { kind: 'number'; item: NumberItem; answers: string[] }
@@ -78,11 +83,30 @@ export function checkWord(input: string, word: Word): CheckResult {
   return checkAnswer(input, [expected, ...(word.alt ?? []).map((a) => `${word.gender} ${a}`)])
 }
 
-/** Words the learner struggles with come first, new words next, easy ones last. */
-function priority(unitId: string, word: Word): number {
-  const card = getCard(wordId(unitId, word.da))
-  if (!card) return 1
-  return card.lapses * 2 + (card.difficulty ?? 0) / 5 + 1.5
+/** A word leaves the lessons once it was right this often; from then on only the review asks it. */
+const RIGHT_TO_FINISH = 2
+
+/**
+ * The words of a lesson, like cards from a deck: mostly new words, plus a few that were asked before
+ * but not yet right twice (at most 2 of 5). Of those, the ones that waited longest come first, so a
+ * word doesn't show up in one lesson after the other. Finished words only fill up an empty deck.
+ * A word that is in several units counts as one.
+ */
+export function pickWords(unit: Unit, count: number): Word[] {
+  const ids = (w: Word) => [...new Set([wordId(unit.id, w.da), ...idsOf(w)])]
+  const lastAsked = (w: Word) => Math.max(...ids(w).map((id) => getCard(id)?.last_review?.getTime() ?? 0))
+  const right = (w: Word) => ids(w).reduce((sum, id) => sum + timesRight(id), 0)
+  const longestAgo = (words: Word[]) => [...words].sort((a, b) => lastAsked(a) - lastAsked(b))
+
+  const words = shuffle(unit.words)
+  const fresh = words.filter((w) => !ids(w).some(isSeen))
+  const seen = words.filter((w) => ids(w).some(isSeen))
+  const open = longestAgo(seen.filter((w) => right(w) < RIGHT_TO_FINISH))
+  const finished = longestAgo(seen.filter((w) => right(w) >= RIGHT_TO_FINISH))
+
+  const again = open.slice(0, Math.floor(count * 0.4))
+  const rest = [...fresh, ...open.slice(again.length), ...finished]
+  return [...again, ...rest].slice(0, count)
 }
 
 /**
@@ -128,18 +152,16 @@ function numberExercises(count: number): Exercise[] {
 export function buildSession(unit: Unit): Exercise[] {
   const plan = planFor(unit)
 
-  const ranked = [...unit.words].sort((a, b) => priority(unit.id, b) - priority(unit.id, a) + (Math.random() - 0.5))
-  const exercises: Exercise[] = ranked
-    .slice(0, plan.words)
+  const exercises: Exercise[] = pickWords(unit, plan.words)
     .map((word) => ({ kind: 'toDanish', wordId: wordId(unit.id, word.da), word }))
 
-  for (const c of shuffle(unit.cloze).slice(0, plan.cloze)) {
-    exercises.push({ kind: 'cloze', text: c.text, hint: c.hint, en: c.en, answers: c.answers })
+  for (const c of drawCards(unit.cloze, (c) => deckKey(unit, c.text), plan.cloze)) {
+    exercises.push({ kind: 'cloze', text: c.text, hint: c.hint, en: c.en, answers: c.answers, deckKey: deckKey(unit, c.text) })
   }
   for (const c of unitDrills(unit, plan.drills)) exercises.push({ kind: 'cloze', ...c })
   exercises.push(...numberExercises(plan.numbers))
   for (const q of unitQuestions(unit, plan.questions)) {
-    exercises.push({ kind: 'question', q: q.q, en: q.en, answers: q.answers, almost: q.almost })
+    exercises.push({ kind: 'question', q: q.q, en: q.en, answers: q.answers, almost: q.almost, deckKey: q.deckKey })
   }
 
   // The story comes last and its questions stay together, so you read it once.
@@ -152,5 +174,6 @@ export function buildSession(unit: Unit): Exercise[] {
     }
   }
 
+  saveRecent()
   return [...shuffle(exercises), ...story]
 }

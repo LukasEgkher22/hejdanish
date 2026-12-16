@@ -1,6 +1,7 @@
 // Small helpers shared by all generated content.
 
 import { numberToDanish } from './numbers'
+import { load, saveQuietly } from './storage'
 
 export type Sex = 'f' | 'm'
 
@@ -8,8 +9,46 @@ export function randomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }
 
+// Words, names and jobs in generated exercises are dealt like cards: one that was just used waits
+// until most of the others had a turn. For that, every picked item remembers its last turn.
+const RECENT_KEY = 'recent'
+const RECENT_SIZE = 500
+const lastTurn = new Map<unknown, number>(Object.entries(load<Record<string, number>>(RECENT_KEY, {})))
+let turn = Math.max(0, ...lastTurn.values())
+const objectKeys = new WeakMap<object, string>()
+
+/** A short name for an item that is the same on the next visit; functions stand for themselves. */
+function keyOf(item: unknown): unknown {
+  if (typeof item === 'function') return item
+  if (typeof item !== 'object' || item === null) return `${typeof item}:${String(item)}`
+  let key = objectKeys.get(item)
+  if (!key) {
+    let hash = 5381
+    for (const ch of JSON.stringify(item)) hash = (hash * 33 + ch.charCodeAt(0)) >>> 0
+    key = hash.toString(36)
+    objectKeys.set(item, key)
+  }
+  return key
+}
+
+/** Remembers the last turns for the next visit. */
+export function saveRecent(): void {
+  const latest = [...lastTurn].filter(([key]) => typeof key === 'string').sort((a, b) => b[1] - a[1])
+  saveQuietly(RECENT_KEY, Object.fromEntries(latest.slice(0, RECENT_SIZE)))
+}
+
+/** A random item, from the third that wasn't used for the longest time. */
 export function pick<T>(items: readonly T[]): T {
-  return items[Math.floor(Math.random() * items.length)]
+  const isFunctions = typeof items[0] === 'function'
+  // With two or three things (hun/han, left/right) taking turns would give the answer away.
+  if (items.length < 4 && !isFunctions) return items[Math.floor(Math.random() * items.length)]
+  const waiting = shuffled(items)
+    .map((item) => ({ item, last: lastTurn.get(keyOf(item)) ?? 0 }))
+    .sort((a, b) => a.last - b.last)
+  const choices = isFunctions ? Math.ceil(items.length / 2) : Math.max(2, Math.ceil(items.length / 3))
+  const { item } = waiting[Math.floor(Math.random() * choices)]
+  lastTurn.set(keyOf(item), ++turn)
+  return item
 }
 
 export function shuffled<T>(items: readonly T[]): T[] {
@@ -18,7 +57,14 @@ export function shuffled<T>(items: readonly T[]): T[] {
 
 /** `count` different items. */
 export function pickSome<T>(items: readonly T[], count: number): T[] {
-  return shuffled(items).slice(0, count)
+  const left = [...items]
+  const chosen: T[] = []
+  while (chosen.length < count && left.length > 0) {
+    const item = pick(left)
+    chosen.push(item)
+    left.splice(left.indexOf(item), 1)
+  }
+  return shuffled(chosen)
 }
 
 export function cap(s: string): string {

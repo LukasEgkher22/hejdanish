@@ -1,8 +1,9 @@
 // Vejret: adjective agreement (kold / koldt / kolde), weather verbs, comparisons, seasons, a forecast.
 
 import { acceptedDanishNumbers, numberToDanish } from '../numbers'
-import { CITIES, pick, pickSome, randomInt } from '../random'
+import { cap, CITIES, pick, pickSome, randomInt } from '../random'
 import { DAYS } from './tid'
+import { oneOf, sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
 const ADJ: Record<string, { en: string; t: string; e: string }> = {
@@ -108,8 +109,12 @@ function degrees(t: number): string {
   return t < 0 ? `minus ${numberToDanish(-t)}` : numberToDanish(t)
 }
 
+function degreeWords(t: number): string[] {
+  return t < 0 ? acceptedDanishNumbers(-t).map((w) => `minus ${w}`) : acceptedDanishNumbers(t)
+}
+
 function degreeAnswers(t: number): string[] {
-  const words = t < 0 ? acceptedDanishNumbers(-t).map((w) => `minus ${w}`) : acceptedDanishNumbers(t)
+  const words = degreeWords(t)
   return [...words, ...words.map((w) => `${w} grader`)]
 }
 
@@ -146,18 +151,21 @@ function forecastStory(): Story {
     ...days.map((d, i) => ({
       q: `Hvor mange grader bliver det på ${d.da}?`,
       answers: degreeAnswers(temps[i]),
+      full: sentences(`Det bliver ${oneOf(degreeWords(temps[i]))} grader{| på ${d.da}}.`, `På ${d.da} bliver det ${oneOf(degreeWords(temps[i]))} grader.`),
       en: `How many degrees will it be on ${d.en}?`,
     })),
-    { q: 'Hvilken dag bliver den varmeste?', answers: [warmest.da, `på ${warmest.da}`], en: 'Which day will be the warmest?' },
-    { q: 'Hvilken dag bliver den koldeste?', answers: [coldest.da, `på ${coldest.da}`], en: 'Which day will be the coldest?' },
+    { q: 'Hvilken dag bliver den varmeste?', answers: [warmest.da, `på ${warmest.da}`], full: sentences(`${cap(warmest.da)} {bliver|er} den varmeste{| dag}.`, `Det {bliver|er} {|på }${warmest.da}.`), en: 'Which day will be the warmest?' },
+    { q: 'Hvilken dag bliver den koldeste?', answers: [coldest.da, `på ${coldest.da}`], full: sentences(`${cap(coldest.da)} {bliver|er} den koldeste{| dag}.`, `Det {bliver|er} {|på }${coldest.da}.`), en: 'Which day will be the coldest?' },
     {
       q: `Bliver det varmere eller koldere fra ${days[0].da} til ${days[1].da}?`,
       answers: [temps[1] > temps[0] ? 'varmere' : 'koldere', `det bliver ${temps[1] > temps[0] ? 'varmere' : 'koldere'}`],
+      full: sentences(`Det bliver ${temps[1] > temps[0] ? 'varmere' : 'koldere'}{| fra ${days[0].da} til ${days[1].da}}.`),
       en: `Will it get warmer or colder from ${days[0].en} to ${days[1].en}?`,
     },
     {
       q: `Hvor mange grader er forskellen mellem ${days[2].da} og ${days[3].da}?`,
       answers: degreeAnswers(Math.abs(temps[2] - temps[3])),
+      full: sentences(`{Forskellen|Den|Det} er ${oneOf(degreeWords(Math.abs(temps[2] - temps[3])))} grader.`),
       en: `How many degrees is the difference between ${days[2].en} and ${days[3].en}?`,
     },
   ]
@@ -166,12 +174,13 @@ function forecastStory(): Story {
     questions.push({
       q: 'Hvilken dag skal man tage en paraply med?',
       answers: [days[umbrella].da, `på ${days[umbrella].da}`],
+      full: sentences(`{Man|Du|Jeg} skal tage en paraply med på ${days[umbrella].da}.`, `På ${days[umbrella].da} skal {man|du|jeg} tage en paraply med.`, `Det {er|skal man} på ${days[umbrella].da}.`),
       en: 'Which day should you take an umbrella?',
     })
   }
   const snow = weather.indexOf('sne')
   if (snow >= 0) {
-    questions.push({ q: 'Hvilken dag sner det?', answers: [days[snow].da, `på ${days[snow].da}`], en: 'Which day does it snow?' })
+    questions.push({ q: 'Hvilken dag sner det?', answers: [days[snow].da, `på ${days[snow].da}`], full: sentences(`Det sner på ${days[snow].da}.`, `På ${days[snow].da} sner det.`, `Det {er|gør det} på ${days[snow].da}.`), en: 'Which day does it snow?' })
   }
   return { da, en, questions }
 }

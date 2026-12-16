@@ -6,7 +6,7 @@ I built it because I'm learning Danish myself and wanted something that checks m
 
 ## Features
 
-- **Danish to Go 1 (A1)**: six units that follow the parts of the course book *Danish to Go 1* (Studieskolen): introductions and languages, family and housing, work and studies, café and shopping, free time and transport, plans and places. They practise the book's grammar with generated drills (short answers, *i/på*, *hos/til*, *hjem/hjemme*, past tense, word order, *nogen/noget/nogle*, the definite form) and end with a short story. All sentences are written for this app.
+- **Danish to Go 1 (A1)**: six units that follow the parts of the course book *Danish to Go 1* (Studieskolen): introductions and languages, family and housing, work and studies, café and shopping, free time and transport, plans and places. They practise the book's grammar with generated drills (short answers, *i/på*, *hos/til*, *hjem/hjemme*, past tense, word order, *nogen/noget/nogle*, the definite form) and end with a short story, whose questions are answered in full sentences. All sentences are written for this app.
 - **Grammar and vocabulary**: eight units built on the course's reference material: prepositions (*i/på/til/hos*, places, activities, workplaces), verbs, nouns, adjectives, short answers and word order, countries and languages, time expressions, money and addresses. Every unit opens with a short explanation and tables to read first; the same reference can be opened at the bottom of every practice session.
 - **Verb trainer**: present, past, present perfect and imperative of the 48 verbs of the course, one form at a time or all forms of a verb in a row, optionally only the irregular ones.
 - **Earlier topic units**, now merged into the matching Danish to Go part (greetings, family, home, work, food, free time, weather, the city, time), so nothing is asked twice; pronouns, question words, numbers and jobs are units of their own in the grammar section. Earlier topics covered: greetings, numbers, family, food, home, time, the city, work, free time and weather. Each unit has vocabulary, a short grammar focus and fill-in-the-gap sentences.
@@ -75,9 +75,12 @@ src/
     srs.ts       spaced repetition (FSRS)
     exercises.ts builds a practice session from a unit
     questions.ts picks questions and drills for a session
+    deck.ts      fixed gap sentences and questions as a deck: each in twice, right answers leave
+    synonyms.ts  another Danish word for the same English gets a second try
     numberExercises.ts generated numbers for the trainer
     content/     generated content per unit: structure drills, questions and a short story
-                 (dtg1.ts: the Danish to Go 1 units)
+                 (dtg1.ts: the Danish to Go 1 units; sentences.ts: patterns for full-sentence answers)
+    dialog.ts    how dialogues are written and split into speakers
     speech.ts    text-to-speech
   components/  screens: home, unit, practice, review, numbers trainer
 ```

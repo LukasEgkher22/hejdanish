@@ -2,6 +2,7 @@
 
 import { acceptedDanishNumbers } from '../numbers'
 import { cap, pick, pickSome, randomInt } from '../random'
+import { oneOf, sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
 const PLACES = [
@@ -105,31 +106,37 @@ function routeStory(): Story {
     {
       q: 'Hvor mange meter skal man gå ligeud?',
       answers: [...acceptedDanishNumbers(metres), ...acceptedDanishNumbers(metres).map((w) => `${w} meter`)],
+      full: sentences(`{Man|Du|Jeg} skal gå {ligeud i |}${oneOf(acceptedDanishNumbers(metres))} meter{| ligeud}.`),
       en: 'How many metres do you have to walk straight ahead?',
     },
     {
       q: `Skal man dreje til venstre eller til højre ved ${landmark.def}?`,
       answers: [`til ${turn.da}`, turn.da],
+      full: sentences(`{Man|Du|Jeg} skal dreje til ${turn.da}{| ved ${landmark.def}}.`),
       en: `Do you turn left or right at the ${landmark.en}?`,
     },
     {
       q: `Hvad ligger ved siden af ${target.def}?`,
       answers: placeAnswers(nextTo),
+      full: sentences(`{${cap(nextTo.def)}|${cap(nextTo.gender)} ${nextTo.da}} ligger ved siden af ${target.def}.`, `Ved siden af ${target.def} ligger ${nextTo.def}.`, `Det {er|gør} ${nextTo.def}.`),
       en: `What is next to the ${target.en}?`,
     },
     {
       q: `Hvad ligger over for ${target.def}?`,
       answers: placeAnswers(opposite),
+      full: sentences(`{${cap(opposite.def)}|${cap(opposite.gender)} ${opposite.da}} ligger over for ${target.def}.`, `Over for ${target.def} ligger ${opposite.def}.`, `Det {er|gør} ${opposite.def}.`),
       en: `What is opposite the ${target.en}?`,
     },
     {
       q: `På hvilken side ligger ${target.def}?`,
       answers: [side.da, `på ${side.da} side`, `${side.da} side`, `til ${side.da}`],
+      full: sentences(`{${cap(target.def)}|${target.gender === 'en' ? 'Den' : 'Det'}} ligger {på ${side.da} side|til ${side.da}}.`),
       en: `Which side is the ${target.en} on?`,
     },
     {
       q: 'Hvor starter man?',
       answers: [`foran ${start.def}`, `ved ${start.def}`, ...placeAnswers(start)],
+      full: sentences(`{Man|Du|Jeg} {starter|står} {foran|ved} ${start.def}.`),
       en: 'Where do you start?',
     },
   ]

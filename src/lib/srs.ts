@@ -112,6 +112,15 @@ export function answerHistory(id: string): string {
   return store[id]?.history ?? ''
 }
 
+/** How often the word was right (or nearly) among its latest answers, whatever went wrong in between. */
+export function timesRight(id: string): number {
+  const card = store[id]
+  if (!card) return 0
+  // Cards from before answers were remembered only have the scheduler's counts.
+  const before = Math.max(0, card.reps - card.lapses - (card.history?.length ?? 0))
+  return before + (card.history ?? '').replace(/0/g, '').length
+}
+
 /** Turn an answer check into an FSRS grade. */
 export function gradeFor(verdict: 'correct' | 'almost' | 'wrong'): Grade {
   if (verdict === 'correct') return Rating.Good

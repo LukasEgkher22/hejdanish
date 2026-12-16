@@ -5,6 +5,7 @@ import { acceptedDanishNumbers, acceptedDanishOrdinals, numberToDanish } from '.
 import { MONTHS } from '../numberExercises'
 import { aOrAn, cap, genitive, nameDrawer, pick, pickSome, pronouns, randomInt, type Sex } from '../random'
 import { DAYS, timeToDanish } from './tid'
+import { oneOf, sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
 // ---------- Shared word lists ----------
@@ -85,9 +86,9 @@ function shortAnswerDrill(): GeneratedCloze {
   }
   const question = v.en.replace('{s}', s.en).replace('Are/Is', third ? 'Is' : 'Are').replace('Do/Does', third ? 'Does' : 'Do')
   return {
-    text: `${v.q} ${s.q} ${v.rest}? ${yes ? 'Ja' : 'Nej'}, det ___ ${s.a}${yes ? '' : ' ikke'}.`,
+    text: `${v.q} ${s.q} ${v.rest}? – ${yes ? 'Ja' : 'Nej'}, det ___ ${s.a}${yes ? '' : ' ikke'}.`,
     hint: '(short answer)',
-    en: `${question} ${yes ? 'Yes' : 'No'}, ${s.enA} ${aux[v.short]}${yes ? '' : ' not'}.`.replace('can not', 'cannot'),
+    en: `${question} – ${yes ? 'Yes' : 'No'}, ${s.enA} ${aux[v.short]}${yes ? '' : ' not'}.`.replace('can not', 'cannot'),
     answers: [v.short],
   }
 }
@@ -207,18 +208,19 @@ function meetingStory(): Story {
     da,
     en,
     questions: [
-      { q: `Hvor kommer ${a} fra?`, answers: [la.country, `fra ${la.country}`, `hun kommer fra ${la.country}`], en: `Where does ${a} come from?` },
-      { q: `Hvor bor ${a}?`, answers: ['københavn', 'i københavn', 'hun bor i københavn'], en: `Where does ${a} live?` },
-      { q: `Hvad er ${b}?`, answers: [lb.person, `han er ${lb.person}`], en: `What nationality is ${b}?` },
-      { q: `Hvor mange sprog taler ${a}?`, answers: ['tre', '3', 'hun taler tre sprog', 'tre sprog'], en: `How many languages does ${a} speak?` },
+      { q: `Hvor kommer ${a} fra?`, answers: [la.country, `fra ${la.country}`, `hun kommer fra ${la.country}`], full: sentences(`{${a}|Hun} {kommer|er} fra ${la.country}.`), en: `Where does ${a} come from?` },
+      { q: `Hvor bor ${a}?`, answers: ['københavn', 'i københavn', 'hun bor i københavn'], full: sentences(`{${a}|Hun} bor i København.`), en: `Where does ${a} live?` },
+      { q: `Hvad er ${b}?`, answers: [lb.person, `han er ${lb.person}`], full: sentences(`{${b}|Han} er ${lb.person}.`), en: `What nationality is ${b}?` },
+      { q: `Hvor mange sprog taler ${a}?`, answers: ['tre', '3', 'hun taler tre sprog', 'tre sprog'], full: sentences(`{${a}|Hun} {taler|kan tale} tre sprog.`), en: `How many languages does ${a} speak?` },
       {
         q: `Kan ${b} tale ${extra.lang}?`,
         answers: ['nej', 'nej det kan han ikke', 'nej, det kan han ikke'],
+        full: sentences(`Nej, det kan {han|${b}} ikke.`, `{Nej, |}{han|${b}} kan ikke tale ${extra.lang}.`),
         en: `Can ${b} speak ${extra.langEn}?`,
         almost: { answers: ['nej det kan jeg ikke', 'ja'], hint: `Short answer about ${b}: Nej, det kan han ikke.` },
       },
-      { q: 'Hvis tog kommer først?', answers: [first, `${genitive(first)}`, `${genitive(first)} tog`], en: 'Whose train comes first?' },
-      { q: 'Hvornår ses de igen?', answers: ['på onsdag', 'onsdag'], en: 'When will they see each other again?' },
+      { q: 'Hvis tog kommer først?', answers: [first, `${genitive(first)}`, `${genitive(first)} tog`], full: sentences(`${genitive(first)} tog kommer først.`, `Det {er|gør} ${genitive(first)}{| tog}.`), en: 'Whose train comes first?' },
+      { q: 'Hvornår ses de igen?', answers: ['på onsdag', 'onsdag'], full: sentences('De ses {|igen }på onsdag{| igen}.', 'På onsdag ses de{| igen}.'), en: 'When will they see each other again?' },
     ],
   }
 }
@@ -394,13 +396,13 @@ function flatStory(): Story {
     da,
     en,
     questions: [
-      { q: `Hvor bor ${host}?`, answers: [`${area.prep} ${area.da}`, area.da, `hun bor ${area.prep} ${area.da}`], en: `Where does ${host} live?` },
-      { q: 'Hvilken sal bor hun på?', answers: acceptedDanishOrdinals(floor).flatMap((o) => [o, `${o} sal`, `på ${o} sal`, `på ${o}`]), en: 'Which floor does she live on?' },
-      { q: 'Hvor mange værelser har lejligheden?', answers: [...acceptedDanishNumbers(rooms), `${numberToDanish(rooms)} værelser`], en: 'How many rooms does the flat have?' },
-      { q: 'Er soveværelset stort eller lille?', answers: ['lille', 'det er lille'], en: 'Is the bedroom big or small?' },
-      { q: `Hvor mange personer bor der i ${genitive(guest)} bofællesskab?`, answers: [...acceptedDanishNumbers(flatmates + 1), `${numberToDanish(flatmates + 1)} personer`], en: `How many people live in ${guest}'s shared house?` },
-      { q: `Hvor længe har ${guest} boet der?`, answers: [`i ${numberToDanish(years)} år`, `${numberToDanish(years)} år`, `${years} år`], en: `How long has ${guest} lived there?` },
-      { q: `Hvad vil ${guest} gerne have?`, answers: ['sit eget køkken', 'et køkken', 'eget køkken', 'et eget køkken'], en: `What would ${guest} like to have?` },
+      { q: `Hvor bor ${host}?`, answers: [`${area.prep} ${area.da}`, area.da, `hun bor ${area.prep} ${area.da}`], full: sentences(`{${host}|Hun} bor ${area.prep} ${area.da}.`), en: `Where does ${host} live?` },
+      { q: 'Hvilken sal bor hun på?', answers: acceptedDanishOrdinals(floor).flatMap((o) => [o, `${o} sal`, `på ${o} sal`, `på ${o}`]), full: sentences(`{Hun|${host}} bor på ${oneOf(acceptedDanishOrdinals(floor).filter((o) => !o.startsWith('den ')))} sal{| ${side.da}}.`), en: 'Which floor does she live on?' },
+      { q: 'Hvor mange værelser har lejligheden?', answers: [...acceptedDanishNumbers(rooms), `${numberToDanish(rooms)} værelser`], full: sentences(`{Lejligheden|Den} har ${oneOf(acceptedDanishNumbers(rooms))} værelser.`, `Der er ${oneOf(acceptedDanishNumbers(rooms))} værelser{| i lejligheden}.`), en: 'How many rooms does the flat have?' },
+      { q: 'Er soveværelset stort eller lille?', answers: ['lille', 'det er lille'], full: sentences('{Soveværelset|Det} er lille.'), en: 'Is the bedroom big or small?' },
+      { q: `Hvor mange personer bor der i ${genitive(guest)} bofællesskab?`, answers: [...acceptedDanishNumbers(flatmates + 1), `${numberToDanish(flatmates + 1)} personer`], full: sentences(`Der bor ${oneOf(acceptedDanishNumbers(flatmates + 1))} {personer|mennesker}{| i ${genitive(guest)} bofællesskab| i bofællesskabet| der}.`), en: `How many people live in ${guest}'s shared house?` },
+      { q: `Hvor længe har ${guest} boet der?`, answers: [`i ${numberToDanish(years)} år`, `${numberToDanish(years)} år`, `${years} år`], full: sentences(`{${guest}|Han} har boet {der|i bofællesskabet} i ${numberToDanish(years)} år.`), en: `How long has ${guest} lived there?` },
+      { q: `Hvad vil ${guest} gerne have?`, answers: ['sit eget køkken', 'et køkken', 'eget køkken', 'et eget køkken'], full: sentences(`{${guest}|Han} vil gerne have {sit eget|et eget|et} køkken.`), en: `What would ${guest} like to have?` },
     ],
   }
 }
@@ -420,9 +422,9 @@ function objectPronounDrill(): GeneratedCloze {
     { q: 'din nye lejlighed', a: 'den', en: 'your new flat', enA: 'it is' },
   ] as const)
   return {
-    text: `Hvordan går det med ${x.q}? Det går fint med ___.`,
+    text: `Hvordan går det med ${x.q}? – Det går fint med ___.`,
     hint: '(him / her / it / them)',
-    en: `How is ${x.en}? ${cap(x.enA)} fine.`,
+    en: `How is ${x.en}? – ${cap(x.enA)} fine.`,
     answers: x.q === 'din chef' ? [x.a, 'hende'] : [x.a],
   }
 }
@@ -513,25 +515,27 @@ function reunionStory(): Story {
   ])
 
   say(`${a} og ${b} gik i skole sammen, men de har ikke set hinanden længe.`, `${a} and ${b} went to school together, but they haven't seen each other for a long time.`)
-  say(`I dag møder de hinanden på gaden. "Det er længe siden!" siger ${b}.`, `Today they meet in the street. "Long time no see!" says ${b}.`)
+  say('I dag møder de hinanden på gaden.', 'Today they meet in the street.')
+  say(`${b}: Det er længe siden!`, `${b}: Long time no see!`)
   say(`${a} læser ${study.da} på universitetet. Hun har studeret i ${numberToDanish(months)} måneder.`, `${a} studies ${study.en} at university. She has studied for ${months} months.`)
   say('Hun er rigtig glad for sit studie.', 'She is really happy with her studies.')
   say(`${b} arbejder som ${job.da} i ${job.firm}.`, `${b} works as ${aOrAn(job.en)} at ${job.firmEn}.`)
   say('Han er lidt træt af sit arbejde, så han søger nyt job.', 'He is a bit tired of his job, so he is looking for a new one.')
-  say(`${a} spørger: "Hvordan går det med din ${sibling.da}?"`, `${a} asks: "How is your ${sibling.en}?"`)
-  say(`"Det går fint med ${sibling.p}," svarer ${b}.`, `"${sibling.p === 'hende' ? 'She' : 'He'} is fine," ${b} answers.`)
-  say(`"Held og lykke med det nye job!" siger ${a}. "Tak, i lige måde!"`, `"Good luck with the new job!" says ${a}. "Thanks, same to you!"`)
+  say(`${a}: Hvordan går det med din ${sibling.da}?`, `${a}: How is your ${sibling.en}?`)
+  say(`${b}: Det går fint med ${sibling.p}.`, `${b}: ${sibling.p === 'hende' ? 'She' : 'He'} is fine.`)
+  say(`${a}: Held og lykke med det nye job!`, `${a}: Good luck with the new job!`)
+  say(`${b}: Tak, i lige måde!`, `${b}: Thanks, same to you!`)
 
   return {
     da,
     en,
     questions: [
-      { q: `Hvad læser ${a}?`, answers: [study.da, `hun læser ${study.da}`], en: `What does ${a} study?` },
-      { q: `Hvor længe har ${a} studeret?`, answers: [`i ${numberToDanish(months)} måneder`, `${numberToDanish(months)} måneder`, `${months} måneder`], en: `How long has ${a} studied?` },
-      { q: `Er ${a} glad for sit studie?`, answers: ['ja', 'ja det er hun', 'ja, det er hun', 'ja meget'], en: `Is ${a} happy with her studies?` },
-      { q: `Hvad laver ${b}?`, answers: [job.da, `han er ${job.da}`, `han arbejder som ${job.da}`], en: `What does ${b} do?` },
-      { q: `Hvorfor søger ${b} nyt job?`, answers: ['han er træt af sit arbejde', 'fordi han er træt af sit arbejde', 'han er lidt træt af sit arbejde', 'fordi han er lidt træt af sit arbejde', 'træt af sit arbejde'], en: `Why is ${b} looking for a new job?` },
-      { q: `Hvem spørger ${a} om?`, answers: [`hans ${sibling.da}`, `${genitive(b)} ${sibling.da}`, sibling.da, `om hans ${sibling.da}`], en: `Who does ${a} ask about?` },
+      { q: `Hvad læser ${a}?`, answers: [study.da, `hun læser ${study.da}`], full: sentences(`{${a}|Hun} {læser|studerer} ${study.da}{| på universitetet}.`), en: `What does ${a} study?` },
+      { q: `Hvor længe har ${a} studeret?`, answers: [`i ${numberToDanish(months)} måneder`, `${numberToDanish(months)} måneder`, `${months} måneder`], full: sentences(`{${a}|Hun} har {studeret|læst}{| ${study.da}} i ${numberToDanish(months)} måneder.`), en: `How long has ${a} studied?` },
+      { q: `Er ${a} glad for sit studie?`, answers: ['ja', 'ja det er hun', 'ja, det er hun', 'ja meget'], full: sentences(`Ja, det er {hun|${a}}.`, `{Ja, |}{hun|${a}} er {|meget |rigtig }glad for {sit studie|det}.`), en: `Is ${a} happy with her studies?` },
+      { q: `Hvad laver ${b}?`, answers: [job.da, `han er ${job.da}`, `han arbejder som ${job.da}`], full: sentences(`{${b}|Han} {arbejder som|er} ${job.da}{| i ${job.firm}}.`), en: `What does ${b} do?` },
+      { q: `Hvorfor søger ${b} nyt job?`, answers: ['han er træt af sit arbejde', 'fordi han er træt af sit arbejde', 'han er lidt træt af sit arbejde', 'fordi han er lidt træt af sit arbejde', 'træt af sit arbejde'], full: sentences(`{Fordi |}{han|${b}} er {|lidt }træt af sit {arbejde|job}.`, `{Han|${b}} søger nyt job, fordi han er {|lidt }træt af sit {arbejde|job}.`), en: `Why is ${b} looking for a new job?` },
+      { q: `Hvem spørger ${a} om?`, answers: [`hans ${sibling.da}`, `${genitive(b)} ${sibling.da}`, sibling.da, `om hans ${sibling.da}`], full: sentences(`{${a}|Hun} spørger {om|til} {hans|${genitive(b)}} ${sibling.da}.`), en: `Who does ${a} ask about?` },
     ],
   }
 }
@@ -620,16 +624,16 @@ function definiteDrill(): GeneratedCloze {
   const price = randomInt(3, 90) * 100
   if (Math.random() < 0.6) {
     return {
-      text: `Hvad koster ___? Den/Det koster ${price} kroner.`,
+      text: `Hvad koster ___? – Den/Det koster ${price} kroner.`,
       hint: `(the ${n.en})`,
-      en: `How much is the ${n.en}? It costs ${price} kroner.`,
+      en: `How much is the ${n.en}? – It costs ${price} kroner.`,
       answers: [n.def],
     }
   }
   return {
-    text: `Hvad koster ___? De koster ${price} kroner stykket.`,
+    text: `Hvad koster ___? – De koster ${price} kroner stykket.`,
     hint: `(the ${n.en}s)`,
-    en: `How much are the ${n.en}s? They cost ${price} kroner each.`,
+    en: `How much are the ${n.en}s? – They cost ${price} kroner each.`,
     answers: [n.plDef],
   }
 }
@@ -641,9 +645,9 @@ function denDetDeDrill(): GeneratedCloze {
   const price = randomInt(2, 80) * 100
   const isEt = ['bordet', 'tæppet', 'skabet'].includes(n.def)
   return {
-    text: `Hvad koster ${plural ? n.plDef : n.def}? ___ koster ${price} kroner.`,
+    text: `Hvad koster ${plural ? n.plDef : n.def}? – ___ koster ${price} kroner.`,
     hint: '(it / they)',
-    en: `How much ${plural ? 'are' : 'is'} the ${n.en}${plural ? 's' : ''}? ${plural ? 'They cost' : 'It costs'} ${price} kroner.`,
+    en: `How much ${plural ? 'are' : 'is'} the ${n.en}${plural ? 's' : ''}? – ${plural ? 'They cost' : 'It costs'} ${price} kroner.`,
     answers: [plural ? 'de' : isEt ? 'det' : 'den'],
   }
 }
@@ -676,23 +680,25 @@ function cafeStory(): Story {
   ])
 
   say(`${a} og ${b} er på café efter et museumsbesøg.`, `${a} and ${b} are at a café after a museum visit.`)
-  say(`${a} siger: "Jeg vil gerne have ${fa.da} og ${da2.da}."`, `${a} says: "I would like ${fa.en} and ${da2.en}."`)
-  say(`${b} siger: "Jeg skal have ${fb.da} og ${db.da}."`, `${b} says: "I'll have ${fb.en} and ${db.en}."`)
-  say(`Tjeneren spørger, om de vil have ${dislikes} også. ${b} siger: "Nej tak, jeg kan ikke lide ${dislikes}."`, `The waiter asks if they would like ${dislikesEn} too. ${b} says: "No thanks, I don't like ${dislikesEn}."`)
-  say(`"Det bliver ${total} kroner," siger tjeneren.`, `"That will be ${total} kroner," says the waiter.`)
-  say(`${a} betaler med ${paid} kroner. "Værsgo."`, `${a} pays with ${paid} kroner. "Here you are."`)
+  say(`${a}: Jeg vil gerne have ${fa.da} og ${da2.da}.`, `${a}: I would like ${fa.en} and ${da2.en}.`)
+  say(`${b}: Jeg skal have ${fb.da} og ${db.da}.`, `${b}: I'll have ${fb.en} and ${db.en}.`)
+  say(`Tjeneren: Vil I også have ${dislikes}?`, `The waiter: Would you like ${dislikesEn} too?`)
+  say(`${b}: Nej tak, jeg kan ikke lide ${dislikes}.`, `${b}: No thanks, I don't like ${dislikesEn}.`)
+  say(`Tjeneren: Det bliver ${total} kroner.`, `The waiter: That will be ${total} kroner.`)
+  say(`${a} betaler med ${paid} kroner.`, `${a} pays with ${paid} kroner.`)
+  say(`${a}: Værsgo.`, `${a}: Here you are.`)
 
   const change = paid - total
   return {
     da,
     en,
     questions: [
-      { q: `Hvad skal ${a} drikke eller spise?`, answers: [fa.da, da2.da, `${fa.da} og ${da2.da}`], en: `What is ${a} having?` },
-      { q: `Hvad skal ${b} have?`, answers: [fb.da, db.da, `${fb.da} og ${db.da}`], en: `What is ${b} having?` },
-      { q: `Hvad kan ${b} ikke lide?`, answers: [dislikes, `han kan ikke lide ${dislikes}`], en: `What doesn't ${b} like?` },
-      { q: 'Hvor meget bliver det?', answers: [...acceptedDanishNumbers(total), ...acceptedDanishNumbers(total).map((x) => `${x} kroner`), `${total} kroner`], en: 'How much does it come to?' },
-      { q: 'Hvem betaler?', answers: [a, `${a} betaler`], en: 'Who pays?' },
-      { q: 'Hvor mange kroner får hun tilbage?', answers: [...acceptedDanishNumbers(change), ...acceptedDanishNumbers(change).map((x) => `${x} kroner`), `${change} kroner`], en: 'How many kroner does she get back?' },
+      { q: `Hvad skal ${a} drikke eller spise?`, answers: [fa.da, da2.da, `${fa.da} og ${da2.da}`], full: sentences(`{${a}|Hun} {skal have|vil {|gerne }have|får|bestiller} {${fa.da} og ${da2.da}|${da2.da} og ${fa.da}}.`), en: `What is ${a} having?` },
+      { q: `Hvad skal ${b} have?`, answers: [fb.da, db.da, `${fb.da} og ${db.da}`], full: sentences(`{${b}|Han} {skal have|vil {|gerne }have|får|bestiller} {${fb.da} og ${db.da}|${db.da} og ${fb.da}}.`), en: `What is ${b} having?` },
+      { q: `Hvad kan ${b} ikke lide?`, answers: [dislikes, `han kan ikke lide ${dislikes}`], full: sentences(`{${b}|Han} kan ikke lide ${dislikes}.`), en: `What doesn't ${b} like?` },
+      { q: 'Hvor meget bliver det?', answers: [...acceptedDanishNumbers(total), ...acceptedDanishNumbers(total).map((x) => `${x} kroner`), `${total} kroner`], full: sentences(`Det {bliver|koster} ${oneOf(acceptedDanishNumbers(total))} kroner{| i alt}.`), en: 'How much does it come to?' },
+      { q: 'Hvem betaler?', answers: [a, `${a} betaler`], full: sentences(`${a} betaler.`, `Det gør ${a}.`), en: 'Who pays?' },
+      { q: 'Hvor mange kroner får hun tilbage?', answers: [...acceptedDanishNumbers(change), ...acceptedDanishNumbers(change).map((x) => `${x} kroner`), `${change} kroner`], full: sentences(`{Hun|${a}} får ${oneOf(acceptedDanishNumbers(change))} kroner tilbage.`), en: 'How many kroner does she get back?' },
     ],
   }
 }
@@ -826,12 +832,14 @@ function weekStory(): Story {
     da,
     en,
     questions: [
-      { q: `Hvad går ${n} til?`, answers: [sport.da, `han går til ${sport.da}`], en: `What activity does ${n} do?` },
-      { q: `Hvorfor var han ikke til træning i ${d1.da}s?`, answers: ['han havde besøg', 'fordi han havde besøg', 'han havde besøg af en ven', 'fordi han havde besøg af en ven', 'han havde besøg af en ven fra polen'], en: `Why wasn't he at training last ${d1.en}?` },
-      { q: 'Hvor spiste de?', answers: ['på en indisk restaurant', 'en indisk restaurant', 'på restaurant', 'på en restaurant'], en: 'Where did they eat?' },
-      { q: `Hvordan kom han til træning i ${d2.da}s?`, answers: weather.transport.includes('bussen') ? ['med bus', 'han tog bussen', 'bussen', 'med bussen'] : weather.transport.includes('metroen') ? ['med metro', 'han tog metroen', 'metroen', 'med metroen'] : ['på cykel', 'han cyklede', 'cyklede'], en: `How did he get to training last ${d2.en}?` },
-      { q: `Hvad så han og ${friend}?`, answers: [film, `de så ${film}`], en: `What did he and ${friend} watch?` },
-      { q: 'Hvad lavede han i weekenden?', answers: ['han slappede af', 'slappede af', 'han hørte musik og læste avis', 'hørte musik og læste avis', 'han hørte musik', 'han læste avis'], en: 'What did he do at the weekend?' },
+      { q: `Hvad går ${n} til?`, answers: [sport.da, `han går til ${sport.da}`], full: sentences(`{${n}|Han} går til ${sport.da}.`), en: `What activity does ${n} do?` },
+      { q: `Hvorfor var han ikke til træning i ${d1.da}s?`, answers: ['han havde besøg', 'fordi han havde besøg', 'han havde besøg af en ven', 'fordi han havde besøg af en ven', 'han havde besøg af en ven fra polen'], full: sentences(`{Fordi |}{han|${n}} havde besøg{| af en ven{| fra Polen}}.`, `{Han|${n}} var ikke til træning, fordi han havde besøg{| af en ven{| fra Polen}}.`), en: `Why wasn't he at training last ${d1.en}?` },
+      { q: 'Hvor spiste de?', answers: ['på en indisk restaurant', 'en indisk restaurant', 'på restaurant', 'på en restaurant'], full: sentences('De spiste på {en indisk restaurant|en restaurant|restaurant}.'), en: 'Where did they eat?' },
+      { q: `Hvordan kom han til træning i ${d2.da}s?`, answers: weather.transport.includes('bussen') ? ['med bus', 'han tog bussen', 'bussen', 'med bussen'] : weather.transport.includes('metroen') ? ['med metro', 'han tog metroen', 'metroen', 'med metroen'] : ['på cykel', 'han cyklede', 'cyklede'], full: weather.transport === 'han cyklede'
+          ? sentences(`{Han|${n}} cyklede{| til træning}.`, `{Han|${n}} tog cyklen{| til træning}.`, `{Han|${n}} kom {|til træning }på cykel.`)
+          : sentences(`{Han|${n}} ${weather.transport.slice(4)}{| til træning}.`, `{Han|${n}} kom {|til træning }med {${weather.transport.slice(8)}|${weather.transport.includes('bus') ? 'bus' : 'metro'}}.`), en: `How did he get to training last ${d2.en}?` },
+      { q: `Hvad så han og ${friend}?`, answers: [film, `de så ${film}`], full: sentences(`{De|Han og ${friend}|${n} og ${friend}} så ${film}.`), en: `What did he and ${friend} watch?` },
+      { q: 'Hvad lavede han i weekenden?', answers: ['han slappede af', 'slappede af', 'han hørte musik og læste avis', 'hørte musik og læste avis', 'han hørte musik', 'han læste avis'], full: sentences(`{Han|${n}} {slappede af|hørte musik og læste avis|læste avis og hørte musik|slappede af, hørte musik og læste avis|hørte musik|læste avis}.`, 'I weekenden slappede han af.'), en: 'What did he do at the weekend?' },
     ],
   }
 }
@@ -939,20 +947,21 @@ function travelStory(): Story {
   say(`${a} har snart ferie. Hun vil gerne rejse et sted hen i Danmark.`, `${a} will soon be on holiday. She would like to travel somewhere in Denmark.`)
   say(`Hun har været i København og på ${island}, men hun har aldrig været i ${town.da}.`, `She has been to Copenhagen and ${island}, but she has never been to ${town.da}.`)
   say(`Hendes veninde ${b} kommer fra ${town.da}.`, `Her friend ${b} comes from ${town.da}.`)
-  say(`"Der bor cirka ${town.people} mennesker," siger ${b}. "Jeg synes, det er en ${town.adj} by."`, `"About ${town.people} people live there," says ${b}. "I think it is a ${town.adjEn} town."`)
+  say(`${b}: Der bor cirka ${town.people} mennesker. Jeg synes, det er en ${town.adj} by.`, `${b}: About ${town.people} people live there. I think it is a ${town.adjEn} town.`)
   say(`${b} har boet i ${abroad.da} i to år. Hun synes, det er ${abroad.adj}.`, `${b} has lived in ${abroad.en} for two years. She thinks it is ${abroad.adjEn}.`)
-  say(`${a} har aldrig været i ${abroad.da}. "Måske næste år," siger hun.`, `${a} has never been to ${abroad.en}. "Maybe next year," she says.`)
+  say(`${a} har aldrig været i ${abroad.da}.`, `${a} has never been to ${abroad.en}.`)
+  say(`${a}: Måske næste år.`, `${a}: Maybe next year.`)
 
   return {
     da,
     en,
     questions: [
-      { q: `Har ${a} været i ${town.da}?`, answers: ['nej', 'nej det har hun ikke', 'nej, det har hun ikke', 'nej aldrig'], en: `Has ${a} been to ${town.da}?` },
-      { q: `Hvor har ${a} været?`, answers: [`i københavn og på ${island}`, 'i københavn', `på ${island}`, `københavn og ${island}`], en: `Where has ${a} been?` },
-      { q: `Hvor kommer ${b} fra?`, answers: [town.da, `fra ${town.da}`, `hun kommer fra ${town.da}`], en: `Where does ${b} come from?` },
-      { q: `Hvor mange mennesker bor der i ${town.da}?`, answers: [...acceptedDanishNumbers(town.people), `cirka ${numberToDanish(town.people)}`, String(town.people), `cirka ${town.people}`], en: `How many people live in ${town.da}?` },
-      { q: `Hvad synes ${b} om ${town.da}?`, answers: [`det er en ${town.adj} by`, town.adj, `en ${town.adj} by`, `hun synes det er en ${town.adj} by`], en: `What does ${b} think of ${town.da}?` },
-      { q: `Hvor længe har ${b} boet i ${abroad.da}?`, answers: ['i to år', 'to år', '2 år'], en: `How long has ${b} lived in ${abroad.en}?` },
+      { q: `Har ${a} været i ${town.da}?`, answers: ['nej', 'nej det har hun ikke', 'nej, det har hun ikke', 'nej aldrig'], full: sentences(`Nej, det har {hun|${a}} {ikke|aldrig}.`, `{Nej, |}{hun|${a}} har {aldrig|ikke} været {i ${town.da}|der}.`), en: `Has ${a} been to ${town.da}?` },
+      { q: `Hvor har ${a} været?`, answers: [`i københavn og på ${island}`, 'i københavn', `på ${island}`, `københavn og ${island}`], full: sentences(`{${a}|Hun} har været {i København og på ${island}|på ${island} og i København}.`), en: `Where has ${a} been?` },
+      { q: `Hvor kommer ${b} fra?`, answers: [town.da, `fra ${town.da}`, `hun kommer fra ${town.da}`], full: sentences(`{${b}|Hun} {kommer|er} fra ${town.da}.`), en: `Where does ${b} come from?` },
+      { q: `Hvor mange mennesker bor der i ${town.da}?`, answers: [...acceptedDanishNumbers(town.people), `cirka ${numberToDanish(town.people)}`, String(town.people), `cirka ${town.people}`], full: sentences(`Der bor {cirka |}${oneOf(acceptedDanishNumbers(town.people))} {mennesker|personer}{| i ${town.da}| der}.`), en: `How many people live in ${town.da}?` },
+      { q: `Hvad synes ${b} om ${town.da}?`, answers: [`det er en ${town.adj} by`, town.adj, `en ${town.adj} by`, `hun synes det er en ${town.adj} by`], full: sentences(`{${b}|Hun} synes, {|at }{det|${town.da}} er en ${town.adj} by.`, `Det er en ${town.adj} by.`), en: `What does ${b} think of ${town.da}?` },
+      { q: `Hvor længe har ${b} boet i ${abroad.da}?`, answers: ['i to år', 'to år', '2 år'], full: sentences(`{${b}|Hun} har boet {i ${abroad.da}|der} i to år.`, `{${b}|Hun} har boet i to år i ${abroad.da}.`), en: `How long has ${b} lived in ${abroad.en}?` },
     ],
   }
 }

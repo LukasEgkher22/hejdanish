@@ -3,6 +3,7 @@
 
 import { acceptedDanishNumbers, numberToDanish } from '../numbers'
 import { CITIES, genitive, NAMES, nameDrawer, pick, randomInt } from '../random'
+import { oneOf, sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
 const anyName = () => pick([...NAMES.f, ...NAMES.m])
@@ -244,35 +245,40 @@ function newInTownStory(): Story {
 
   const total = acceptedDanishNumbers(minutes * 2)
   const questions: StoryQuestion[] = [
-    { q: `Hvor kommer ${a} fra?`, answers: [country.da, `fra ${country.da}`, `hun kommer fra ${country.da}`], en: `Where is ${a} from?` },
+    { q: `Hvor kommer ${a} fra?`, answers: [country.da, `fra ${country.da}`, `hun kommer fra ${country.da}`], full: sentences(`{${a}|Hun} {kommer|er} fra ${country.da}.`), en: `Where is ${a} from?` },
     {
       q: `Hvor gammel er ${a}?`,
       answers: acceptedDanishNumbers(age).flatMap((n) => [n, `${n} år`, `hun er ${n}`, `hun er ${n} år`, `${n} år gammel`]),
+      full: sentences(`{${a}|Hun} er ${oneOf(acceptedDanishNumbers(age))}{ år| år gammel|}.`),
       en: `How old is ${a}?`,
     },
-    { q: `Hvornår flyttede ${a} til ${city}?`, answers: [`i ${month.da}`, month.da, `hun flyttede i ${month.da}`], en: `When did ${a} move to ${city}?` },
+    { q: `Hvornår flyttede ${a} til ${city}?`, answers: [`i ${month.da}`, month.da, `hun flyttede i ${month.da}`], full: sentences(`{${a}|Hun} flyttede {|dertil |til ${city} }i ${month.da}.`, `{${a}|Hun} flyttede i ${month.da} til ${city}.`), en: `When did ${a} move to ${city}?` },
     {
       q: `Hvorfor flyttede ${a} til ${city}?`,
       answers: ['fordi hun fik', 'hun fik'].flatMap((s) => [`${s} arbejde`, `${s} et arbejde`, `${s} arbejde på ${work.da}`, `${s} et arbejde på ${work.da}`, `${s} job`, `${s} et job`]),
+      full: sentences(`{Fordi |}{hun|${a}} fik {|et }{arbejde|job}{| på ${work.da}}.`, `{Hun|${a}} flyttede {|dertil|til ${city}}, fordi hun fik {|et }{arbejde|job}{| på ${work.da}}.`),
       en: `Why did ${a} move to ${city}?`,
       almost: { answers: ['arbejde', 'på grund af arbejde'], hint: 'Try a whole reason: Fordi hun fik …' },
     },
     {
       q: `Hvordan kommer ${a} på arbejde?`,
       answers: ['på cykel', 'hun cykler', 'cykler', 'på sin cykel', 'hun cykler på arbejde', 'hun kommer på cykel', 'med cykel'],
+      full: sentences(`{Hun|${a}} cykler{| på arbejde| til arbejde}.`, `{Hun|${a}} {kommer|tager} {|på arbejde }på {|sin }cykel{| på arbejde}.`, `{Hun|${a}} tager cyklen{| på arbejde}.`),
       en: `How does ${a} get to work?`,
     },
     {
       q: `Hvor mange minutter cykler ${a} i alt til og fra arbejde på en dag?`,
       answers: total.flatMap((n) => [n, `${n} minutter`]),
+      full: sentences(`{Hun|${a}} cykler {|i alt }${oneOf(total)} minutter{| i alt}{| om dagen| på en dag| hver dag}.`),
       en: `How many minutes does ${a} cycle to and from work in a day altogether?`,
       almost: { answers: acceptedDanishNumbers(minutes).flatMap((n) => [n, `${n} minutter`]), hint: 'That is only one way.' },
     },
-    { q: `Hvor mange gange om ugen går ${a} til dansk?`, answers: ['to', 'to gange', 'to gange om ugen'], en: `How many times a week does ${a} go to Danish class?` },
-    { q: `Hvem går ${a} til dansk med?`, answers: [b, `med ${b}`, `sammen med ${b}`], en: `Who does ${a} go to Danish class with?` },
+    { q: `Hvor mange gange om ugen går ${a} til dansk?`, answers: ['to', 'to gange', 'to gange om ugen'], full: sentences(`{Hun|${a}} går til dansk to gange{ om ugen|}.`), en: `How many times a week does ${a} go to Danish class?` },
+    { q: `Hvem går ${a} til dansk med?`, answers: [b, `med ${b}`, `sammen med ${b}`], full: sentences(`{Hun|${a}} går {til dansk |}{|sammen }med ${b}.`), en: `Who does ${a} go to Danish class with?` },
     {
       q: `Hvis cykel kører ${a} på i dag?`,
       answers: [genitive(b), `${genitive(b)} cykel`, `på ${genitive(b)} cykel`],
+      full: sentences(`{Hun|${a}} {kører på|cykler på|låner|bruger} ${genitive(b)} cykel{| i dag}.`, `Det er ${genitive(b)}{| cykel}.`),
       en: `Whose bike is ${a} riding today?`,
       almost: { answers: [b], hint: `Whose? Then the name gets an ending: ${genitive(b)}.` },
     },

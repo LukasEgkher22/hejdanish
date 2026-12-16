@@ -2,6 +2,7 @@
 
 import { acceptedDanishNumbers, acceptedDanishOrdinals, englishOrdinal, numberToDanish, ordinalToDanish } from '../numbers'
 import { cap, CITIES, genitive, nameDrawer, pick, pronouns, randomInt } from '../random'
+import { oneOf, sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
 const PLURALS = [
@@ -112,6 +113,7 @@ function apartmentStory(): Story {
   const neighbourSex = pick(['f', 'm'] as const)
   const M = draw(neighbourSex)
   const np = pronouns(neighbourSex)
+  const p = pronouns(nSex)
   const pet = pick(PETS)
   const petName = pick(['Bella', 'Max', 'Molly', 'Charlie', 'Luna', 'Rufus'])
 
@@ -136,37 +138,45 @@ function apartmentStory(): Story {
     {
       q: `Hvilken sal bor ${N} på?`,
       answers: [`${floorWord} sal`, `på ${floorWord} sal`, ...acceptedDanishOrdinals(floor), String(floor)],
+      full: sentences(`{${N}|${p.Sub}} bor på ${floorWord} sal.`),
       en: `Which floor does ${N} live on?`,
     },
     {
       q: 'Hvor mange værelser er der i lejligheden?',
       answers: [...acceptedDanishNumbers(rooms), `${numberToDanish(rooms)} værelser`],
+      full: sentences(`Der er ${oneOf(acceptedDanishNumbers(rooms))} værelser{| i lejligheden}.`, `{Lejligheden|Den} har ${oneOf(acceptedDanishNumbers(rooms))} værelser.`),
       en: 'How many rooms are there in the apartment?',
     },
     {
       q: 'Hvad koster lejligheden om måneden?',
       answers: [...acceptedDanishNumbers(rent), ...acceptedDanishNumbers(rent).map((w) => `${w} kroner`)],
+      full: sentences(`{Den|Lejligheden|Det} koster ${oneOf(acceptedDanishNumbers(rent))} kroner{| om måneden}.`, `Huslejen er ${oneOf(acceptedDanishNumbers(rent))} kroner{| om måneden}.`),
       en: 'How much does the apartment cost per month?',
     },
     {
       q: 'Er der en altan?',
       answers: balcony ? ['ja', 'ja der er en altan', 'ja der er'] : ['nej', 'nej der er ingen altan', 'nej der er ikke'],
+      full: balcony
+        ? sentences('Ja, {det er der|der er en {|lille }altan}.', 'Der er en {|lille }altan.')
+        : sentences('Nej, {det er der ikke|der er {ingen|ikke {nogen|en}} altan}.', 'Der er {ingen|ikke {nogen|en}} altan.'),
       en: 'Is there a balcony?',
     },
-    { q: `Hvad hedder ${genitive(N)} nabo?`, answers: [M], en: `What is ${N}'s neighbour called?` },
+    { q: `Hvad hedder ${genitive(N)} nabo?`, answers: [M], full: sentences(`{${np.Sub}|${genitive(N)} nabo|Naboen} hedder ${M}.`), en: `What is ${N}'s neighbour called?` },
     {
       q: `Hvad hedder naboens ${pet.da}?`,
       answers: [petName],
+      full: sentences(`{Den|Naboens ${pet.da}|${genitive(M)} ${pet.da}} hedder ${petName}.`),
       en: `What is the neighbour's ${pet.en} called?`,
     },
     {
       q: `Hvilket dyr har ${M}?`,
       answers: [pet.da, `en ${pet.da}`, `${np.sub} har en ${pet.da}`],
+      full: sentences(`{${M}|${np.Sub}} har en ${pet.da}{|, der hedder ${petName}}.`),
       en: `Which animal does ${M} have?`,
     },
   ]
   if (!balcony) {
-    questions.push({ q: 'Hvor er haven?', answers: ['bag huset', 'den er bag huset'], en: 'Where is the garden?' })
+    questions.push({ q: 'Hvor er haven?', answers: ['bag huset', 'den er bag huset'], full: sentences('{Den|Haven} {er|ligger} bag huset.'), en: 'Where is the garden?' })
   }
   return { da, en, questions }
 }

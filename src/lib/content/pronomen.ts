@@ -3,6 +3,7 @@
 // who each pronoun refers to.
 
 import { cap, CITIES, genitive, nameDrawer, pick, pronouns, randomInt, shuffled, type Sex } from '../random'
+import { sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
 interface Person {
@@ -296,20 +297,22 @@ function neighboursStory(): Story {
 
   const both = (x: string, y: string) => [`${x} og ${y}`, `${y} og ${x}`]
   const questions: StoryQuestion[] = [
-    { q: `"${s2}" Hvem er "${b.obj}"?`, answers: [B], en: `Who is "${b.obj}" in this sentence?` },
-    { q: `"${s3}" Hvad er "${it}"?`, answers: [box.def, box.da, box.da.replace(/^(en|et) /, '')], en: `What is "${it}"?` },
-    { q: `"${s4}" Hvem er "${a.obj}"?`, answers: [A], en: `Who is "${a.obj}"?` },
-    { q: `"${s6}" Hvem er "${c.sub}"?`, answers: [C], en: `Who is "${c.sub}"?` },
-    { q: `"${s6}" Hvem er "dem"?`, answers: both(A, B), en: 'Who are "dem" (them)?' },
+    { q: `"${s2}" Hvem er "${b.obj}"?`, answers: [B], full: sentences(`{Det|"${cap(b.obj)}"} er ${B}.`), en: `Who is "${b.obj}" in this sentence?` },
+    { q: `"${s3}" Hvad er "${it}"?`, answers: [box.def, box.da, box.da.replace(/^(en|et) /, '')], full: sentences(`{Det|"${cap(it)}"} er {${box.def}|${box.da}}.`), en: `What is "${it}"?` },
+    { q: `"${s4}" Hvem er "${a.obj}"?`, answers: [A], full: sentences(`{Det|"${cap(a.obj)}"} er ${A}.`), en: `Who is "${a.obj}"?` },
+    { q: `"${s6}" Hvem er "${c.sub}"?`, answers: [C], full: sentences(`{Det|"${c.Sub}"} er ${C}.`), en: `Who is "${c.sub}"?` },
+    { q: `"${s6}" Hvem er "dem"?`, answers: both(A, B), full: sentences(`{Det|"Dem"} er {${A} og ${B}|${B} og ${A}}.`), en: 'Who are "dem" (them)?' },
     {
       q: `"${s7}" Hvis køkken sad de i?`,
       answers: [B, `${genitive(B)}`, `${genitive(B)} køkken`, `i ${genitive(B)} køkken`],
+      full: sentences(`De sad i ${genitive(B)} køkken.`, `Det {er|var} ${genitive(B)}{| køkken}.`),
       en: 'Whose kitchen did they sit in?',
     },
-    { q: `"${s7}" Hvor mange personer er "de"?`, answers: ['tre', 'tre personer'], en: 'How many people are "de" (they)?' },
+    { q: `"${s7}" Hvor mange personer er "de"?`, answers: ['tre', 'tre personer'], full: sentences('{De|Det|Der} er tre{| personer}.'), en: 'How many people are "de" (they)?' },
     {
       q: `Hvad havde ${C} med?`,
       answers: [bring.da, bring.da.replace(/^(en|et|nogle) /, '')],
+      full: sentences(`{${C}|${c.Sub}} havde ${bring.da} med{| til dem}.`),
       en: `What did ${C} bring?`,
     },
   ]

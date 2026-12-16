@@ -40,6 +40,8 @@ export function writeProgress(progress: Progress): void {
 export function clearProgress(): void {
   remove('cards')
   remove('stats')
+  remove('deck')
+  remove('recent')
 }
 
 function reviewedAt(card: StoredCard): number {

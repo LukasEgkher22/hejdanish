@@ -5,6 +5,7 @@ import { checkWord, expectedDanish } from '../lib/exercises'
 import { afterAnswer, learnCounts, maskedWord, memoryHint, ROUND_SIZE, roundProgress, startRound, type LearnItem, type Stage } from '../lib/learn'
 import { dueLabel, Rating, review } from '../lib/srs'
 import { recordAnswer } from '../lib/stats'
+import { synonymHint } from '../lib/synonyms'
 import { AnswerInput } from './AnswerInput'
 import { Feedback } from './Feedback'
 import { SpeakButton } from './Speak'
@@ -34,6 +35,7 @@ function Round({ unit, onPractice, onExit, onAgain }: Props & { onAgain: () => v
   const [input, setInput] = useState('')
   // Only set after a mistake; a right answer goes straight on to the next word.
   const [result, setResult] = useState<CheckResult | null>(null)
+  const [synonym, setSynonym] = useState<string | undefined>()
   const [praise, setPraise] = useState<{ text: string; da: string } | null>(null)
 
   if (words.length === 0) {
@@ -86,6 +88,14 @@ function Round({ unit, onPractice, onExit, onAgain }: Props & { onAgain: () => v
 
   const submit = () => {
     if (result || !input.trim()) return
+    // Another Danish word for the same English: no mistake, just another try.
+    const other = stage === 'memory' ? synonymHint(input, word) : undefined
+    setSynonym(other)
+    if (other) {
+      setPraise(null)
+      setInput('')
+      return
+    }
     const res = checkWord(input, word)
     // Copying isn't knowing: only answers from memory count in the statistics.
     if (stage === 'memory') recordAnswer(res.verdict === 'correct')
@@ -147,6 +157,12 @@ function Round({ unit, onPractice, onExit, onAgain }: Props & { onAgain: () => v
         </p>
       )}
       {stage === 'copy' && word.note && <p className="muted">{word.note}</p>}
+
+      {synonym && (
+        <p className="feedback almost" role="status">
+          {synonym}
+        </p>
+      )}
 
       <AnswerInput value={input} onChange={setInput} onSubmit={result ? next : submit} disabled={!!result} placeholder="Type the Danish word" />
 

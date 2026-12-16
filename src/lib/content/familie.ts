@@ -3,6 +3,7 @@
 
 import { numberToDanish } from '../numbers'
 import { CITIES, cap, etCount, genitive, nameDrawer, NAMES, pick, randomInt, shuffled, type Sex } from '../random'
+import { sentences } from './sentences'
 import type { GeneratedCloze, Story, StoryQuestion, UnitContent } from './types'
 
 // ---------- Structure drills ----------
@@ -218,17 +219,20 @@ function familyStory(): Story {
   pool.push({
     q: `Hvor gammel er ${S}?`,
     answers: [numberToDanish(sAge), `${sPron.toLowerCase()} er ${numberToDanish(sAge)}`, `${sPron.toLowerCase()} er ${numberToDanish(sAge)} år`],
+    full: sentences(`{${S}|${sPron}} er ${numberToDanish(sAge)}{ år| år gammel|}.`),
     en: `How old is ${S}?`,
   })
   pool.push({
     q: `Hvad hedder ${genitive(S)} far?`,
     answers: [F, `han hedder ${F}`],
+    full: sentences(`{Han|${genitive(S)} far} hedder ${F}.`),
     en: `What is ${S}'s father called?`,
   })
   pool.push({
     q: `Hvad er ${G} for ${N}?`,
     answers: withOwner(gRel, N, nHis),
-    en: `What is ${G} to ${N}? (one word)`,
+    full: sentences(`{${G}|${gSex === 'f' ? 'Hun' : 'Han'}} er {${nHis}|${genitive(N)}} ${gRel}.`),
+    en: `What is ${G} to ${N}?`,
     almost: {
       answers: [gSex === 'f' ? 'bedstemor' : 'bedstefar', `${nHis} ${gSex === 'f' ? 'bedstemor' : 'bedstefar'}`],
       hint: `Be precise: ${G} is ${genitive(parentName)} ${gWord}, so ${gRel}.`,
@@ -238,7 +242,8 @@ function familyStory(): Story {
   pool.push({
     q: `Hvad er ${N} for ${C}?`,
     answers: withOwner(auntUncle, C, cSex === 'f' ? 'hendes' : 'hans'),
-    en: `What is ${N} to ${C}? (one word)`,
+    full: sentences(`{${N}|${nSex === 'f' ? 'Hun' : 'Han'}} er {${cSex === 'f' ? 'hendes' : 'hans'}|${genitive(C)}} ${auntUncle}.`),
+    en: `What is ${N} to ${C}?`,
     almost: {
       answers: [nSex === 'f' ? 'tante' : 'onkel'],
       hint: `Be precise: ${C}'s ${sSex === 'f' ? 'mother' : 'father'} is ${genitive(N)} ${sWord}, so ${auntUncle}.`,
@@ -248,11 +253,13 @@ function familyStory(): Story {
   pool.push({
     q: `Hvad hedder ${genitive(C)} ${cGrandma}?`,
     answers: [M, `hun hedder ${M}`],
+    full: sentences(`{Hun|${genitive(C)} ${cGrandma}} hedder ${M}.`),
     en: `What is ${C}'s grandmother (${cGrandma}) called?`,
   })
   pool.push({
     q: `Hvor bor ${genitive(N)} forældre?`,
     answers: [`i ${city2}`, city2, `de bor i ${city2}`],
+    full: sentences(`{De|${genitive(N)} forældre} bor i ${city2}.`),
     en: `Where do ${N}'s parents live?`,
   })
   pool.push({
@@ -263,6 +270,7 @@ function familyStory(): Story {
         : kidCount === 1
           ? ['et', 'et barn', 'en']
           : ['to', 'to børn'],
+    full: sentences(`{${N}|${nSex === 'f' ? 'Hun' : 'Han'}} har ${['{ingen|ikke nogen} børn', `{et barn|en ${kids[0]?.sex === 'f' ? 'datter' : 'søn'}}`, 'to børn'][kidCount]}.`),
     en: `How many children does ${N} have?`,
   })
   if (kidCount > 0) {
@@ -271,14 +279,16 @@ function familyStory(): Story {
     pool.push({
       q: `Hvad er ${M} for ${k.name}?`,
       answers: withOwner(kidGrandma, k.name, k.sex === 'f' ? 'hendes' : 'hans'),
-      en: `What is ${M} to ${k.name}? (one word)`,
+      full: sentences(`{${M}|Hun} er {${k.sex === 'f' ? 'hendes' : 'hans'}|${genitive(k.name)}} ${kidGrandma}.`),
+      en: `What is ${M} to ${k.name}?`,
       almost: { answers: ['bedstemor'], hint: `Be precise: ${M} is ${genitive(k.name)} ${nSex === 'f' ? 'mother' : 'father'}'s mother, so ${kidGrandma}.` },
     })
     const cousin = cSex === 'f' ? 'kusine' : 'fætter'
     pool.push({
       q: `Hvad er ${C} for ${k.name}?`,
       answers: withOwner(cousin, k.name, k.sex === 'f' ? 'hendes' : 'hans'),
-      en: `What is ${C} to ${k.name}? (one word)`,
+      full: sentences(`{${C}|${cSex === 'f' ? 'Hun' : 'Han'}} er {${k.sex === 'f' ? 'hendes' : 'hans'}|${genitive(k.name)}} ${cousin}.`),
+      en: `What is ${C} to ${k.name}?`,
     })
   }
   if (kidCount === 2) {
@@ -287,6 +297,7 @@ function familyStory(): Story {
     pool.push({
       q: `Hvem er ældst, ${a.name} eller ${b.name}?`,
       answers: [oldest, `${oldest} er ældst`],
+      full: sentences(`${oldest} er ældst.`, `Det er ${oldest}.`),
       en: `Who is the oldest, ${a.name} or ${b.name}?`,
     })
   }

@@ -1,6 +1,7 @@
 // Fritid: past vs. present tense (the time word decides), "at" + infinitive, and a weekend diary.
 
 import { genitive, nameDrawer, pick, pickSome, pronouns } from '../random'
+import { oneOf, sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
 interface Verb {
@@ -124,11 +125,13 @@ function weekendStory(): Story {
     ...done.map(({ v, obj, slot }) => ({
       q: `Hvornår ${v.past} ${N} ${obj[0]}?`,
       answers: [...slot.answers],
+      full: sentences(`{${N}|${p.Sub}} ${v.past} ${obj[0]} ${oneOf(slot.answers)}.`, `${oneOf(slot.answers)} ${v.past} {${p.sub}|${N}} ${obj[0]}.`, `Det gjorde {${p.sub}|${N}} ${oneOf(slot.answers)}.`),
       en: `When did ${N} ${v.en} ${obj[1]}?`,
     })),
     {
       q: `Hvem var ${N} sammen med lørdag morgen?`,
       answers: [friend, `med ${friend}`, `sammen med ${friend}`, `${genitive(N)} ven ${friend}`],
+      full: sentences(`{${N}|${p.Sub}} var sammen med ${friend}{| lørdag morgen}.`),
       en: `Who was ${N} with on Saturday morning?`,
     },
     {
@@ -138,6 +141,7 @@ function weekendStory(): Story {
         `${p.sub} ${done[3].v.past} ${done[3].obj[0]}`,
         `${done[3].v.past}`,
       ],
+      full: sentences(`{${N}|${p.Sub}} ${done[3].v.past} ${done[3].obj[0]}{| søndag| om søndagen| i søndags}.`, `{Søndag|Om søndagen|I søndags} ${done[3].v.past} {${p.sub}|${N}} ${done[3].obj[0]}.`),
       en: `What did ${N} do on Sunday?`,
     },
   ]
