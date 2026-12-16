@@ -1,4 +1,5 @@
 import { DTG1_BOOK, DTG1_UNITS } from './dtg1'
+import { DTG2_GRAMMAR_UNITS, DTG2_UNITS } from './dtg2'
 import { DTG1_GRAMMAR, DTG1_GRAMMAR_UNITS } from './dtg1Grammar'
 import { JOBS } from './jobs'
 import { QUESTION_WORDS_UNIT } from './questionWords'
@@ -668,16 +669,18 @@ function buildUnits(): Unit[] {
   })
   const standalone = STANDALONE.map((id) => ({ ...TOPIC_UNITS.find((t) => t.id === id)!, book: DTG1_GRAMMAR }))
   const grammarOrder = ['dtg1-praep', 'pronomen', 'spoergeord', 'dtg1-verber', 'dtg1-substantiver', 'dtg1-adjektiver', 'dtg1-ordstilling', 'dtg1-lande', 'tal', 'dtg1-tid', 'dtg1-penge', 'jobs']
-  const all = [...merged, ...standalone]
+  const all = [...merged, ...standalone, ...DTG2_UNITS, ...DTG2_GRAMMAR_UNITS]
   const ordered = [
     ...all.filter((u) => u.book === DTG1_BOOK),
     ...grammarOrder.map((id) => all.find((u) => u.id === id)!),
+    ...DTG2_UNITS,
+    ...DTG2_GRAMMAR_UNITS,
   ]
   // Anything not placed above still shows up, so a new unit can't get lost.
   return [...ordered, ...all.filter((u) => !ordered.includes(u))]
 }
 
-/** All units: the six parts of the course book, then grammar and vocabulary. */
+/** All units: Danish to Go 1 with its grammar and vocabulary, then Danish to Go 2 with its own. */
 export const UNITS: Unit[] = buildUnits()
 
 

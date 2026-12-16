@@ -7,6 +7,21 @@ import { arbejde } from './arbejde'
 import { by } from './by'
 import { dtg1p1, dtg1p2, dtg1p3, dtg1p4, dtg1p5, dtg1p6 } from './dtg1'
 import { dtg1Adjektiver, dtg1Lande, dtg1Ordstilling, dtg1Penge, dtg1Praep, dtg1Substantiver, dtg1Tid, dtg1Verber } from './dtg1Grammar'
+import {
+  dtg2Adverbier,
+  dtg2KenderVed,
+  dtg2Ledsaetninger,
+  dtg2Modalverber,
+  dtg2Refleksiv,
+  dtg2Relativ,
+  dtg2Sammenligning,
+  dtg2p1,
+  dtg2p2,
+  dtg2p3,
+  dtg2p4,
+  dtg2p5,
+  dtg2p6,
+} from './dtg2'
 import { familie } from './familie'
 import { fritid } from './fritid'
 import { hej } from './hej'
@@ -35,6 +50,19 @@ const OWN: Record<string, UnitContent> = {
   'dtg1-lande': dtg1Lande,
   'dtg1-tid': dtg1Tid,
   'dtg1-penge': dtg1Penge,
+  'dtg2-p1': dtg2p1,
+  'dtg2-p2': dtg2p2,
+  'dtg2-p3': dtg2p3,
+  'dtg2-p4': dtg2p4,
+  'dtg2-p5': dtg2p5,
+  'dtg2-p6': dtg2p6,
+  'dtg2-ledsaetninger': dtg2Ledsaetninger,
+  'dtg2-relativ': dtg2Relativ,
+  'dtg2-sammenligning': dtg2Sammenligning,
+  'dtg2-modalverber': dtg2Modalverber,
+  'dtg2-adverbier': dtg2Adverbier,
+  'dtg2-kender-ved': dtg2KenderVed,
+  'dtg2-refleksiv': dtg2Refleksiv,
   hej, pronomen, spoergeord, tal, familie, mad, hjem, tid, by, arbejde, jobs, fritid, vejr }
 
 /** Book units also get the generated exercises and stories of the topic units merged into them. */
