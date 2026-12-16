@@ -1,6 +1,7 @@
 // Topics for the games (race and 1v1). Every topic makes questions in the same shape, so the games
 // work the same for numbers, verbs, pronouns and vocabulary.
 
+import { VERBS } from '../data/dtg1Lists'
 import { UNITS } from '../data/units'
 import type { Unit } from '../data/types'
 import { checkAnswer } from './check'
@@ -9,7 +10,7 @@ import { spoergeord } from './content/spoergeord'
 import { numberInstruction } from './numberExercises'
 import { numberDrawer } from './numberRanges'
 import { cap, pick } from './random'
-import { FORM_LABELS, formAnswers, formsOf, verbsFor } from './verbs'
+import { FORM_LABELS, formAnswers, formsOf } from './verbs'
 
 /** One question in a game. Plain data, so it can be sent to the other player in 1v1. */
 export interface GameItem {
@@ -84,7 +85,7 @@ const verbs: GameTopic = {
   placeholder: 'e.g. spiste',
   drawer: () =>
     withoutRepeats(() => {
-      const verb = pick(verbsFor(false))
+      const verb = pick(VERBS)
       const form = pick(formsOf(verb))
       return {
         instruction: `Write the ${FORM_LABELS[form].en} of this verb`,

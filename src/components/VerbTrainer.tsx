@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { VERBS, type VerbForms } from '../data/dtg1Lists'
+import type { Module, TrainerVerb } from '../data/verbs'
 import { checkAnswer, type CheckResult } from '../lib/check'
 import { randomInt } from '../lib/random'
 import { recordAnswer } from '../lib/stats'
@@ -9,6 +9,13 @@ import { Feedback } from './Feedback'
 import { LearnTable } from './UnitReference'
 
 type Mode = VerbForm | 'mix' | 'all'
+type ModuleChoice = Module | 'both'
+
+const MODULES: { id: ModuleChoice; label: string }[] = [
+  { id: 1, label: 'Module 1' },
+  { id: 2, label: 'Module 2' },
+  { id: 'both', label: 'Both' },
+]
 
 const MODES: { id: Mode; label: string }[] = [
   { id: 'present', label: 'Present' },
@@ -20,14 +27,14 @@ const MODES: { id: Mode; label: string }[] = [
 ]
 
 interface Task {
-  verb: VerbForms
+  verb: TrainerVerb
   form: VerbForm
   /** In "All forms" mode: which step of the verb this is, e.g. 2 of 4. */
   step?: { n: number; of: number }
 }
 
 /** Tasks for one round: a single form, or every form of one verb in a row. */
-function makeTasks(mode: Mode, pool: VerbForms[], avoid: string[]): Task[] {
+function makeTasks(mode: Mode, pool: TrainerVerb[], avoid: string[]): Task[] {
   let verb = pool[randomInt(0, pool.length - 1)]
   for (let i = 0; i < 10 && avoid.includes(verb.inf); i++) verb = pool[randomInt(0, pool.length - 1)]
   const forms = formsOf(verb)
@@ -38,9 +45,10 @@ function makeTasks(mode: Mode, pool: VerbForms[], avoid: string[]): Task[] {
 }
 
 export function VerbTrainer({ onExit }: { onExit: () => void }) {
+  const [module, setModule] = useState<ModuleChoice>('both')
   const [mode, setMode] = useState<Mode>('past')
   const [irregularOnly, setIrregularOnly] = useState(false)
-  const [tasks, setTasks] = useState<Task[]>(() => makeTasks('past', VERBS, []))
+  const [tasks, setTasks] = useState<Task[]>(() => makeTasks('past', verbsFor('both'), []))
   const recent = useRef<string[]>([])
   const [input, setInput] = useState('')
   const [result, setResult] = useState<CheckResult | null>(null)
@@ -50,13 +58,13 @@ export function VerbTrainer({ onExit }: { onExit: () => void }) {
   const task = tasks[0]
 
   const newRound = useCallback(() => {
-    const next = makeTasks(mode, verbsFor(irregularOnly), recent.current.slice(-6))
+    const next = makeTasks(mode, verbsFor(module, irregularOnly), recent.current.slice(-6))
     recent.current = [...recent.current, next[0].verb.inf].slice(-10)
     setTasks(next)
     setDone([])
     setInput('')
     setResult(null)
-  }, [mode, irregularOnly])
+  }, [module, mode, irregularOnly])
 
   useEffect(() => {
     newRound()
@@ -83,6 +91,7 @@ export function VerbTrainer({ onExit }: { onExit: () => void }) {
 
   const label = FORM_LABELS[task.form]
   const type = verbType(task.verb)
+  const listed = verbsFor(module, irregularOnly)
 
   return (
     <section className="card practice">
@@ -93,6 +102,13 @@ export function VerbTrainer({ onExit }: { onExit: () => void }) {
         </span>
       </div>
 
+      <div className="segmented small" role="group" aria-label="Which module">
+        {MODULES.map((m) => (
+          <button key={m.id} className={m.id === module ? 'on' : ''} aria-pressed={m.id === module} onClick={() => setModule(m.id)}>
+            {m.label}
+          </button>
+        ))}
+      </div>
       <div className="segmented small" role="group" aria-label="Which form">
         {MODES.map((m) => (
           <button key={m.id} className={m.id === mode ? 'on' : ''} onClick={() => setMode(m.id)}>
@@ -175,13 +191,13 @@ export function VerbTrainer({ onExit }: { onExit: () => void }) {
       </details>
 
       <details className="tip">
-        <summary>Show all {VERBS.length} verbs</summary>
+        <summary>Show the {listed.length} verbs of this selection</summary>
         <LearnTable
           block={{
             title: 'Infinitive – present – past – present perfect – imperative',
             table: [
               ['Infinitive', 'Present', 'Past', 'Perfect', 'Imperative', 'English'],
-              ...VERBS.map((v) => [`at ${v.inf}`, v.present, v.past, v.perfect, v.imperative, v.en]),
+              ...listed.map((v) => [`at ${v.inf}`, v.present, v.past, v.perfect, v.imperative, v.en]),
             ],
           }}
         />

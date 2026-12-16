@@ -1,6 +1,7 @@
 // Helpers for the verb trainer: which forms to ask for and which answers to accept.
 
-import { VERBS, type VerbForms } from '../data/dtg1Lists'
+import type { VerbForms } from '../data/dtg1Lists'
+import { TRAINER_VERBS, type Module, type TrainerVerb } from '../data/verbs'
 
 export type VerbForm = 'present' | 'past' | 'perfect' | 'imperative'
 
@@ -26,21 +27,24 @@ export function verbType(v: VerbForms): 1 | 2 | 'irregular' {
   return 'irregular'
 }
 
-export function verbsFor(irregularOnly: boolean): VerbForms[] {
-  return irregularOnly ? VERBS.filter((v) => verbType(v) === 'irregular') : VERBS
+/** The trainer's verbs of one module or of both, optionally only the irregular ones. */
+export function verbsFor(module: Module | 'both', irregularOnly = false): TrainerVerb[] {
+  return TRAINER_VERBS.filter(
+    (v) => (module === 'both' || v.modules.includes(module)) && (!irregularOnly || verbType(v) === 'irregular'),
+  )
 }
 
 /** Accepted answers for a form. The perfect is accepted with or without "har"/"er". */
-export function formAnswers(v: VerbForms, form: VerbForm): string[] {
+export function formAnswers(v: VerbForms & Partial<TrainerVerb>, form: VerbForm): string[] {
   switch (form) {
     case 'present':
       return [v.present]
     case 'past':
-      return [v.past]
+      return [v.past, ...(v.pastAlt ?? [])]
     case 'perfect': {
       const participle = v.perfect.replace(/^(har\/er|har|er) /, '')
       const aux = v.perfect.startsWith('har/er') ? ['har', 'er'] : [v.perfect.split(' ')[0]]
-      return [v.perfect.replace('har/er', 'har'), ...aux.map((a) => `${a} ${participle}`), participle]
+      return [v.perfect.replace('har/er', 'har'), ...aux.map((a) => `${a} ${participle}`), participle, ...(v.perfectAlt ?? []).flatMap((p) => [p, p.replace(/^(har|er) /, '')])]
     }
     case 'imperative':
       return [v.imperative]
