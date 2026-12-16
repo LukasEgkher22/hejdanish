@@ -90,8 +90,9 @@ drop policy if exists "Update own profile" on public.profiles;
 create policy "Update own profile" on public.profiles
   for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
--- Friends are one-way, like following: adding someone needs no confirmation and only changes your
--- own list. Each user only sees and changes their own list.
+-- One row per "user_id added friend_id". Two users are friends when both added each other; a row in
+-- one direction only is a friend request. Users see the rows they are part of, can only add rows as
+-- themselves, and can delete rows in both directions (to decline a request or end a friendship).
 create table if not exists public.friends (
   user_id uuid not null references public.profiles (user_id) on delete cascade,
   friend_id uuid not null references public.profiles (user_id) on delete cascade,
@@ -99,6 +100,7 @@ create table if not exists public.friends (
   primary key (user_id, friend_id),
   check (user_id <> friend_id)
 );
+create index if not exists friends_friend_id on public.friends (friend_id);
 
 alter table public.friends enable row level security;
 grant select, insert, delete on public.friends to authenticated;
@@ -106,7 +108,7 @@ revoke all on public.friends from anon;
 
 drop policy if exists "Read own friends" on public.friends;
 create policy "Read own friends" on public.friends
-  for select to authenticated using ((select auth.uid()) = user_id);
+  for select to authenticated using ((select auth.uid()) in (user_id, friend_id));
 
 drop policy if exists "Add own friends" on public.friends;
 create policy "Add own friends" on public.friends
@@ -114,7 +116,7 @@ create policy "Add own friends" on public.friends
 
 drop policy if exists "Remove own friends" on public.friends;
 create policy "Remove own friends" on public.friends
-  for delete to authenticated using ((select auth.uid()) = user_id);
+  for delete to authenticated using ((select auth.uid()) in (user_id, friend_id));
 
 -- Best time per user for 10 correct numbers in the Mix race. Users can't write it directly, only
 -- through submit_race_time below, which keeps the best time and refuses impossible ones.

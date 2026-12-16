@@ -1,12 +1,8 @@
 // Usernames, friends and the game leaderboards (one per topic), stored in Supabase (see supabase/schema.sql).
 // Everything here needs a signed-in user. Other users only ever see usernames and race times.
 
+import { splitFriends, type FriendLists } from './friends'
 import { supabase } from './supabase'
-
-export interface Profile {
-  userId: string
-  username: string
-}
 
 export interface LeaderboardRow {
   userId: string
@@ -42,23 +38,32 @@ export async function setMyUsername(username: string): Promise<void> {
   }
 }
 
-export async function listFriends(): Promise<Profile[]> {
+/** My friends (we both added each other) and the people waiting for me to add them back. */
+export async function getFriendLists(): Promise<FriendLists> {
   const userId = await currentUserId()
   const { data, error } = await supabase
     .from('friends')
-    .select('friend_id, profile:profiles!friends_friend_id_fkey(username)')
-    .eq('user_id', userId)
+    .select(
+      'user_id, friend_id, adder:profiles!friends_user_id_fkey(username), added:profiles!friends_friend_id_fkey(username)',
+    )
+    .or(`user_id.eq.${userId},friend_id.eq.${userId}`)
   if (error) throw error
-  return (data ?? [])
-    .map((row) => ({
-      userId: row.friend_id as string,
-      username: (row.profile as unknown as { username: string } | null)?.username ?? '?',
-    }))
-    .sort((a, b) => a.username.localeCompare(b.username))
+  const profile = (id: unknown, p: unknown) => ({
+    userId: id as string,
+    username: (p as { username: string } | null)?.username ?? '?',
+  })
+  const rows = (data ?? []).map((row) => ({
+    from: profile(row.user_id, row.adder),
+    to: profile(row.friend_id, row.added),
+  }))
+  return splitFriends(rows, userId)
 }
 
-/** Adds a friend by username (case doesn't matter). Returns the friend's username as they spell it. */
-export async function addFriend(username: string): Promise<string> {
+/**
+ * Adds someone by username (case doesn't matter). If they already added me we are friends now,
+ * otherwise they get a request. Returns their username as they spell it.
+ */
+export async function addFriend(username: string): Promise<{ username: string; isFriend: boolean }> {
   const userId = await currentUserId()
   const { data: found, error } = await supabase
     .from('profiles')
@@ -70,12 +75,26 @@ export async function addFriend(username: string): Promise<string> {
   if (found.user_id === userId) throw new Error("That's you!")
   const { error: addError } = await supabase.from('friends').insert({ user_id: userId, friend_id: found.user_id })
   if (addError && addError.code !== '23505') throw addError
-  return found.username
+  const { data: back, error: backError } = await supabase
+    .from('friends')
+    .select('user_id')
+    .eq('user_id', found.user_id)
+    .eq('friend_id', userId)
+    .maybeSingle()
+  if (backError) throw backError
+  return { username: found.username, isFriend: back !== null }
 }
 
+/**
+ * Ends a friendship or declines a request. Deletes both directions, so a removed friend doesn't
+ * come back as a request.
+ */
 export async function removeFriend(friendId: string): Promise<void> {
   const userId = await currentUserId()
-  const { error } = await supabase.from('friends').delete().eq('user_id', userId).eq('friend_id', friendId)
+  const { error } = await supabase
+    .from('friends')
+    .delete()
+    .or(`and(user_id.eq.${userId},friend_id.eq.${friendId}),and(user_id.eq.${friendId},friend_id.eq.${userId})`)
   if (error) throw error
 }
 
@@ -103,7 +122,7 @@ export async function getLeaderboard(topic: string, scope: 'friends' | 'everyone
     .limit(TOP)
   if (scope === 'friends') {
     const userId = await currentUserId()
-    const friends = await listFriends()
+    const { friends } = await getFriendLists()
     query = query.in('user_id', [userId, ...friends.map((f) => f.userId)])
   }
   const { data, error } = await query

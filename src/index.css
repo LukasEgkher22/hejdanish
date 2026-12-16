@@ -943,6 +943,10 @@ footer {
   margin: 8px 0 0;
 }
 
+.friends h4 {
+  margin: 12px 0 0;
+}
+
 .friend-list li {
   display: flex;
   justify-content: space-between;

@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { isGameCorrect, type GameItem, type GameTopic } from '../lib/games'
+import type { FriendLists, Profile } from '../lib/friends'
 import { formatRaceTime, isValidRaceTime, isValidUsername, RACE_TARGET } from '../lib/race'
 import {
   addFriend,
+  getFriendLists,
   getLeaderboard,
   getMyRank,
   getMyUsername,
-  listFriends,
   removeFriend,
   setMyUsername,
   submitRaceTime,
   type LeaderboardRow,
-  type Profile,
 } from '../lib/social'
 import { recordAnswer } from '../lib/stats'
 import { useSync } from '../lib/sync'
@@ -302,15 +302,15 @@ export function Leaderboard({ topic, me, username }: { topic: string; me: string
   const [scope, setScope] = useState<'friends' | 'everyone'>('friends')
   const [rows, setRows] = useState<LeaderboardRow[] | null>(null)
   const [myRank, setMyRank] = useState<{ bestMs: number; rank: number } | null>(null)
-  const [friends, setFriends] = useState<Profile[]>([])
+  const [lists, setLists] = useState<FriendLists>({ friends: [], requests: [] })
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
-      const [board, rank, list] = await Promise.all([getLeaderboard(topic, scope), getMyRank(topic), listFriends()])
+      const [board, rank, list] = await Promise.all([getLeaderboard(topic, scope), getMyRank(topic), getFriendLists()])
       setRows(board)
       setMyRank(rank)
-      setFriends(list)
+      setLists(list)
       setError(null)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -373,29 +373,52 @@ export function Leaderboard({ topic, me, username }: { topic: string; me: string
         You play as <strong>{username}</strong>.
       </p>
 
-      <Friends friends={friends} onChange={load} />
+      <Friends lists={lists} onChange={load} />
     </div>
   )
 }
 
-/** The friends list with a field to add one; folded unless open. */
-export function Friends({ friends, onChange, open }: { friends: Profile[]; onChange: () => void; open?: boolean }) {
+/** Friend requests, the friends list and a field to add someone; folded unless open. */
+export function Friends({ lists, onChange, open }: { lists: FriendLists; onChange: () => void; open?: boolean }) {
+  const { friends, requests } = lists
   const [name, setName] = useState('')
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const add = async (e: FormEvent) => {
+  const add = async (username: string) => {
+    setBusy(true)
+    try {
+      const added = await addFriend(username)
+      setMessage({
+        text: added.isFriend
+          ? `You and ${added.username} are now friends.`
+          : `Request sent. ${added.username} shows up here once they add you back.`,
+      })
+      onChange()
+      return true
+    } catch (err) {
+      setMessage({ text: err instanceof Error ? err.message : String(err), error: true })
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const submit = (e: FormEvent) => {
     e.preventDefault()
     const clean = name.trim()
     if (!isValidUsername(clean)) {
       setMessage({ text: 'Usernames have 3–20 letters, digits or _.', error: true })
       return
     }
+    void add(clean).then((ok) => ok && setName(''))
+  }
+
+  const remove = async (friend: Profile, done: string) => {
     setBusy(true)
     try {
-      const added = await addFriend(clean)
-      setMessage({ text: `${added} is now on your friends list.` })
-      setName('')
+      await removeFriend(friend.userId)
+      setMessage({ text: done })
       onChange()
     } catch (err) {
       setMessage({ text: err instanceof Error ? err.message : String(err), error: true })
@@ -404,21 +427,49 @@ export function Friends({ friends, onChange, open }: { friends: Profile[]; onCha
     }
   }
 
-  const remove = async (friend: Profile) => {
-    try {
-      await removeFriend(friend.userId)
-      setMessage({ text: `${friend.username} was removed.` })
-      onChange()
-    } catch (err) {
-      setMessage({ text: err instanceof Error ? err.message : String(err), error: true })
-    }
-  }
-
   return (
     <details className="tip friends" open={open}>
-      <summary>Friends ({friends.length})</summary>
-      <p>Add a friend by their username. They see you on their list only if they add you too.</p>
-      <form className="row" onSubmit={add}>
+      <summary>
+        Friends ({friends.length})
+        {requests.length > 0 && (
+          <strong>
+            {' '}
+            · {requests.length} {requests.length === 1 ? 'request' : 'requests'}
+          </strong>
+        )}
+      </summary>
+      {requests.length > 0 && (
+        <>
+          <h4>Friend requests</h4>
+          <ul className="friend-list">
+            {requests.map((r) => (
+              <li key={r.userId}>
+                <span>{r.username}</span>
+                <span className="row">
+                  <button
+                    className="link-btn"
+                    disabled={busy}
+                    onClick={() => void add(r.username)}
+                    aria-label={`Add ${r.username} back`}
+                  >
+                    Add back
+                  </button>
+                  <button
+                    className="link-btn"
+                    disabled={busy}
+                    onClick={() => void remove(r, `Request from ${r.username} declined.`)}
+                    aria-label={`Decline ${r.username}`}
+                  >
+                    Decline
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p>Add a friend by their username. You see each other once they add you back.</p>
+      <form className="row" onSubmit={submit}>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Username" maxLength={20} />
         <button className="primary" disabled={busy || !name.trim()}>
           Add
@@ -430,7 +481,12 @@ export function Friends({ friends, onChange, open }: { friends: Profile[]; onCha
           {friends.map((f) => (
             <li key={f.userId}>
               <span>{f.username}</span>
-              <button className="link-btn" onClick={() => remove(f)} aria-label={`Remove ${f.username}`}>
+              <button
+                className="link-btn"
+                disabled={busy}
+                onClick={() => void remove(f, `${f.username} was removed.`)}
+                aria-label={`Remove ${f.username}`}
+              >
                 Remove
               </button>
             </li>
