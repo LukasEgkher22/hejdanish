@@ -663,7 +663,7 @@ const MENU = [
   { da: 'en danskvand', en: 'a sparkling water', price: 25 },
 ] as const
 
-/** Two friends order at a café; the questions ask about the order and the bill. */
+/** Two friends order at a cafe; the questions ask about the order and the bill. */
 function cafeStory(): Story {
   const { say, da, en } = storyWriter()
   const name = nameDrawer()
@@ -679,7 +679,7 @@ function cafeStory(): Story {
     { da: 'rødvin', en: 'red wine' },
   ])
 
-  say(`${a} og ${b} er på café efter et museumsbesøg.`, `${a} and ${b} are at a café after a museum visit.`)
+  say(`${a} og ${b} er på cafe efter et museumsbesøg.`, `${a} and ${b} are at a cafe after a museum visit.`)
   say(`${a}: Jeg vil gerne have ${fa.da} og ${da2.da}.`, `${a}: I would like ${fa.en} and ${da2.en}.`)
   say(`${b}: Jeg skal have ${fb.da} og ${db.da}.`, `${b}: I'll have ${fb.en} and ${db.en}.`)
   say(`Tjeneren: Vil I også have ${dislikes}?`, `The waiter: Would you like ${dislikesEn} too?`)

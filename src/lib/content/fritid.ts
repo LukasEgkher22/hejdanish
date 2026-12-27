@@ -19,7 +19,7 @@ const VERBS: Verb[] = [
   { inf: 'lave', present: 'laver', past: 'lavede', en: 'make', en3: 'makes', enPast: 'made', objects: [['mad', 'food'], ['en kage', 'a cake']] },
   { inf: 'købe', present: 'køber', past: 'købte', en: 'buy', en3: 'buys', enPast: 'bought', objects: [['en ny jakke', 'a new jacket'], ['billetter til en koncert', 'tickets for a concert']] },
   { inf: 'læse', present: 'læser', past: 'læste', en: 'read', en3: 'reads', enPast: 'read', objects: [['en bog', 'a book'], ['avisen', 'the newspaper']] },
-  { inf: 'spise', present: 'spiser', past: 'spiste', en: 'eat', en3: 'eats', enPast: 'ate', objects: [['pizza', 'pizza'], ['frokost på en café', 'lunch at a café']] },
+  { inf: 'spise', present: 'spiser', past: 'spiste', en: 'eat', en3: 'eats', enPast: 'ate', objects: [['pizza', 'pizza'], ['frokost på en cafe', 'lunch at a cafe']] },
   { inf: 'løbe', present: 'løber', past: 'løb', en: 'run', en3: 'runs', enPast: 'ran', objects: [['fem kilometer', 'five kilometres'], ['en tur i parken', 'a run in the park']] },
   { inf: 'se', present: 'ser', past: 'så', en: 'watch', en3: 'watches', enPast: 'watched', objects: [['en film', 'a film'], ['fodbold i fjernsynet', 'football on TV']] },
   { inf: 'gå', present: 'går', past: 'gik', en: 'go', en3: 'goes', enPast: 'went', objects: [['en tur', 'for a walk'], ['i biografen', 'to the cinema']] },

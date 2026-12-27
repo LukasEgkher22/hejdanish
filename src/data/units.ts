@@ -1,5 +1,6 @@
 import { DTG1_BOOK, DTG1_UNITS } from './dtg1'
 import { DTG2_GRAMMAR_UNITS, DTG2_UNITS } from './dtg2'
+import { DTG4_GRAMMAR_UNITS, DTG4_UNITS } from './dtg4'
 import { DTG1_GRAMMAR, DTG1_GRAMMAR_UNITS } from './dtg1Grammar'
 import { JOBS } from './jobs'
 import { QUESTION_WORDS_UNIT } from './questionWords'
@@ -236,7 +237,7 @@ const TOPIC_UNITS: Unit[] = [
     id: 'mad',
     title: 'Mad og drikke',
     titleEn: 'Food and drinks',
-    intro: 'Order in a café, talk about what you like and buy food. You practise en/et with food words and the plural forms.',
+    intro: 'Order in a cafe, talk about what you like and buy food. You practise en/et with food words and the plural forms.',
     level: 'A1',
     emoji: '🥐',
     grammar: {
@@ -495,7 +496,7 @@ const TOPIC_UNITS: Unit[] = [
     words: JOBS.map((j) => ({ da: j.da, en: j.en, alt: j.alt, note: j.pl && j.pl !== j.da ? `plural: ${j.pl}` : undefined })),
     cloze: [
       { text: 'Hvad ___ du med?', answers: ['arbejder'], en: 'What do you do for work?' },
-      { text: 'Jeg arbejder ___ tjener på en café.', answers: ['som'], en: 'I work as a waiter at a café.', hint: '(as)' },
+      { text: 'Jeg arbejder ___ tjener på en cafe.', answers: ['som'], en: 'I work as a waiter at a cafe.', hint: '(as)' },
       { text: 'Hun er ___ meget dygtig læge.', answers: ['en'], en: 'She is a very skilled doctor.', hint: '(a)' },
       { text: 'Jeg er ___ ingeniør, men jeg arbejder som lærer.', answers: ['uddannet'], en: 'I trained as an engineer, but I work as a teacher.', hint: '(trained as)' },
       { text: 'Min søn læser ___ læge.', answers: ['til'], en: 'My son is studying to become a doctor.' },
@@ -653,6 +654,9 @@ function mergeInto(target: Unit, sources: Unit[]): Unit {
 /** Old word id → new word id, for words whose unit was merged into a book unit. */
 export const WORD_ALIASES: Record<string, string> = {}
 
+/** Words whose spelling changed (the optional accent on é was dropped); their progress moves along. */
+const RENAMED: Record<string, string> = { café: 'cafe', 'på café': 'på cafe', 'God idé!': 'God ide!' }
+
 function buildUnits(): Unit[] {
   const book = [...DTG1_UNITS, ...DTG1_GRAMMAR_UNITS, QUESTION_WORDS_UNIT]
   const merged = book.map((u) => {
@@ -669,15 +673,29 @@ function buildUnits(): Unit[] {
   })
   const standalone = STANDALONE.map((id) => ({ ...TOPIC_UNITS.find((t) => t.id === id)!, book: DTG1_GRAMMAR }))
   const grammarOrder = ['dtg1-praep', 'pronomen', 'spoergeord', 'dtg1-verber', 'dtg1-substantiver', 'dtg1-adjektiver', 'dtg1-ordstilling', 'dtg1-lande', 'tal', 'dtg1-tid', 'dtg1-penge', 'jobs']
-  const all = [...merged, ...standalone, ...DTG2_UNITS, ...DTG2_GRAMMAR_UNITS]
+  const all = [...merged, ...standalone, ...DTG2_UNITS, ...DTG2_GRAMMAR_UNITS, ...DTG4_UNITS, ...DTG4_GRAMMAR_UNITS]
   const ordered = [
     ...all.filter((u) => u.book === DTG1_BOOK),
     ...grammarOrder.map((id) => all.find((u) => u.id === id)!),
     ...DTG2_UNITS,
     ...DTG2_GRAMMAR_UNITS,
+    ...DTG4_UNITS,
+    ...DTG4_GRAMMAR_UNITS,
   ]
   // Anything not placed above still shows up, so a new unit can't get lost.
-  return [...ordered, ...all.filter((u) => !ordered.includes(u))]
+  const units = [...ordered, ...all.filter((u) => !ordered.includes(u))]
+  for (const u of units) {
+    for (const w of u.words) {
+      for (const [old, now] of Object.entries(RENAMED)) if (w.da === now) WORD_ALIASES[wordId(u.id, old)] = wordId(u.id, now)
+    }
+  }
+  // Follow chains (a merged topic unit's word that was renamed afterwards) to the final id.
+  for (const [from, to] of Object.entries(WORD_ALIASES)) {
+    let target = to
+    for (let i = 0; i < 5 && WORD_ALIASES[target] && WORD_ALIASES[target] !== target; i++) target = WORD_ALIASES[target]
+    WORD_ALIASES[from] = target
+  }
+  return units
 }
 
 /** All units: Danish to Go 1 with its grammar and vocabulary, then Danish to Go 2 with its own. */

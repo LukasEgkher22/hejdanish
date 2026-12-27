@@ -29,7 +29,15 @@ describe('mergeProgress', () => {
   })
 
   it('turns missing or broken online data into empty progress', () => {
-    expect(asProgress(null)).toEqual({ cards: {}, stats: null })
-    expect(asProgress({ cards: 'oops' })).toEqual({ cards: {}, stats: null })
+    expect(asProgress(null)).toEqual({ cards: {}, stats: null, marks: {} })
+    expect(asProgress({ cards: 'oops' })).toEqual({ cards: {}, stats: null, marks: {} })
+  })
+
+  it('keeps the more recently set mark for each word, also a removed one', () => {
+    const a: Progress = { cards: {}, stats: null, marks: { ' hus': { mark: 'known', at: '2026-12-01T10:00:00Z' }, ' bil': { mark: 'tricky', at: '2026-12-05T10:00:00Z' } } }
+    const b: Progress = { cards: {}, stats: null, marks: { ' hus': { mark: null, at: '2026-12-02T10:00:00Z' }, ' bil': { mark: 'once', at: '2026-12-04T10:00:00Z' } } }
+    const marks = mergeProgress(a, b).marks!
+    expect(marks[' hus'].mark).toBeNull()
+    expect(marks[' bil'].mark).toBe('tricky')
   })
 })

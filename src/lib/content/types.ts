@@ -2,6 +2,7 @@
 // words every time), Danish questions, and a short story with questions about it.
 
 import type { Question } from '../../data/types'
+import type { WordBank } from '../wordBank'
 
 export interface GeneratedCloze {
   text: string
@@ -34,6 +35,11 @@ export interface UnitContent {
   drills?: (() => GeneratedCloze)[]
   questions?: (() => StoryQuestion)[]
   story?: () => Story
+  /**
+   * Texts with a box of words (see wordBank.ts), fixed or generated. A session takes one of level 1
+   * and one of level 2, after the drills and before the story, so it gets harder towards the end.
+   */
+  wordBanks?: (WordBank | (() => WordBank))[]
 }
 
 /** Collects story sentences in Danish and English side by side. */

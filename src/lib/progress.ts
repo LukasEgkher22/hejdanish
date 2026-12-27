@@ -1,6 +1,7 @@
 // All of a learner's progress as one object, and how to merge two copies of it
 // (this browser and the account) without losing anything.
 
+import { mergeMarks, type MarkStore } from './marks'
 import { load, remove, saveQuietly } from './storage'
 
 /** A spaced-repetition card as stored in JSON (dates are strings). */
@@ -21,12 +22,15 @@ export interface StoredStats {
 export interface Progress {
   cards: Record<string, StoredCard>
   stats: StoredStats | null
+  /** Words sorted by hand (see marks.ts). Older saved progress has none. */
+  marks?: MarkStore
 }
 
 export function readProgress(): Progress {
   return {
     cards: load<Record<string, StoredCard>>('cards', {}),
     stats: load<StoredStats | null>('stats', null),
+    marks: load<MarkStore>('marks', {}),
   }
 }
 
@@ -34,12 +38,14 @@ export function readProgress(): Progress {
 export function writeProgress(progress: Progress): void {
   saveQuietly('cards', progress.cards)
   if (progress.stats) saveQuietly('stats', progress.stats)
+  if (progress.marks) saveQuietly('marks', progress.marks)
 }
 
 /** Removes all progress from this browser (after it has been uploaded to the account). */
 export function clearProgress(): void {
   remove('cards')
   remove('stats')
+  remove('marks')
   remove('deck')
   remove('recent')
 }
@@ -61,7 +67,7 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     }
   }
   const stats = !a.stats ? b.stats : !b.stats ? a.stats : b.stats.answered > a.stats.answered ? b.stats : a.stats
-  return { cards, stats }
+  return { cards, stats, marks: mergeMarks(a.marks ?? {}, b.marks ?? {}) }
 }
 
 /** Accepts whatever comes back from the database and turns it into valid progress. */
@@ -70,5 +76,6 @@ export function asProgress(data: unknown): Progress {
   return {
     cards: d.cards && typeof d.cards === 'object' ? d.cards : {},
     stats: d.stats && typeof d.stats === 'object' ? d.stats : null,
+    marks: d.marks && typeof d.marks === 'object' ? d.marks : {},
   }
 }

@@ -53,8 +53,11 @@ describe('sessions', () => {
         const session = buildSession(unit)
         expect(session.length).toBeGreaterThanOrEqual(10)
         for (const ex of session) {
-          expect(['toDanish', 'cloze', 'question', 'number']).toContain(ex.kind)
-          if (ex.kind !== 'toDanish') expect(ex.answers.length).toBeGreaterThan(0)
+          expect(['toDanish', 'cloze', 'question', 'number', 'wordBank']).toContain(ex.kind)
+          if (ex.kind === 'wordBank') {
+            expect(ex.bank.gaps.length).toBeGreaterThan(0)
+            for (const gap of ex.bank.gaps) expect(gap.answers[0]).toBeTruthy()
+          } else if (ex.kind !== 'toDanish') expect(ex.answers.length).toBeGreaterThan(0)
         }
       }
     }

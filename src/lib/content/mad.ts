@@ -1,4 +1,4 @@
-// Mad og drikke: en/et, the definite form (-en/-et), ordering politely, prices and a café visit.
+// Mad og drikke: en/et, the definite form (-en/-et), ordering politely, prices and a cafe visit.
 
 import { acceptedDanishNumbers } from '../numbers'
 import { cap, CITIES, genitive, nameDrawer, pick, pickSome, randomInt } from '../random'
@@ -97,7 +97,7 @@ const MENU = [
   { da: 'en øl', en: 'a beer', core: ['øl', 'øllen'] },
 ]
 
-/** Two friends at a café: read the menu, who orders what, and how much does it cost? */
+/** Two friends at a cafe: read the menu, who orders what, and how much does it cost? */
 function cafeStory(): Story {
   const draw = nameDrawer()
   const { say, da, en } = storyWriter()
@@ -107,7 +107,7 @@ function cafeStory(): Story {
   const [a1, a2, b1] = items
   const city = pick(CITIES)
 
-  say(`${A} og ${B} er på café i ${city}.`, `${A} and ${B} are at a café in ${city}.`)
+  say(`${A} og ${B} er på cafe i ${city}.`, `${A} and ${B} are at a cafe in ${city}.`)
   say(
     `På menuen står der: ${items.map((i) => `${i.da} ${i.price} kr.`).join(', ')}`,
     `The menu says: ${items.map((i) => `${i.en} ${i.price} kr.`).join(', ')}`,

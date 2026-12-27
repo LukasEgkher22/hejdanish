@@ -5,7 +5,7 @@
 import { wordId } from '../data/units'
 import type { Unit, Word } from '../data/types'
 import { expectedDanish } from './exercises'
-import { errorRate, isWordSeen } from './words'
+import { errorRate, isWordSeen, wordCategory } from './words'
 
 /** New words per round. */
 export const ROUND_SIZE = 5
@@ -31,12 +31,15 @@ export interface LearnCounts {
   tricky: number
 }
 
-const isTricky = (word: Word) => errorRate(word) > 0.5
+// Marks set by hand count first: a word marked as known once or well known is not new any more,
+// and a word marked tricky comes back with the tricky ones.
+const isFresh = (word: Word) => wordCategory(word) === 'new'
+const isTricky = (word: Word) => wordCategory(word) === 'tricky'
 
 export function learnCounts(unit: Unit): LearnCounts {
   return {
     total: unit.words.length,
-    fresh: unit.words.filter((w) => !isWordSeen(w)).length,
+    fresh: unit.words.filter(isFresh).length,
     tricky: unit.words.filter(isTricky).length,
   }
 }
@@ -46,10 +49,11 @@ export function learnCounts(unit: Unit): LearnCounts {
  * worst first; you have seen those before, so they start with gaps.
  */
 export function startRound(unit: Unit): LearnItem[] {
-  const fresh = unit.words.filter((w) => !isWordSeen(w))
+  const fresh = unit.words.filter(isFresh)
   const words = fresh.length > 0 ? fresh : unit.words.filter(isTricky).sort((a, b) => errorRate(b) - errorRate(a))
-  const stage: Stage = fresh.length > 0 ? 'copy' : 'gaps'
-  return words.slice(0, ROUND_SIZE).map((word) => ({ id: wordId(unit.id, word.da), word, stage, slips: 0, misses: 0 }))
+  // Words you have answered before start with gaps; a word marked tricky before any answer starts with copying.
+  const stageOf = (word: Word): Stage => (isWordSeen(word) ? 'gaps' : 'copy')
+  return words.slice(0, ROUND_SIZE).map((word) => ({ id: wordId(unit.id, word.da), word, stage: stageOf(word), slips: 0, misses: 0 }))
 }
 
 /**

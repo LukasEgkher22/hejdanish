@@ -54,7 +54,7 @@ export interface Unit {
   book?: string
   title: string
   titleEn: string
-  level: 'A1' | 'A2'
+  level: 'A1' | 'A2' | 'B1'
   emoji: string
   /** One or two sentences shown at the top: what this unit is about and what you will practise. */
   intro?: string

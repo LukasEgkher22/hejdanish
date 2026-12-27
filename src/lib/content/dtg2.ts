@@ -48,7 +48,7 @@ const SHOPS = [
   { a: 'en boghandel', the: 'boghandlen', en: 'bookshop' },
   { a: 'et apotek', the: 'apoteket', en: 'pharmacy' },
   { a: 'et supermarked', the: 'supermarkedet', en: 'supermarket' },
-  { a: 'en café', the: 'caféen', en: 'café' },
+  { a: 'en cafe', the: 'cafeen', en: 'cafe' },
   { a: 'en blomsterbutik', the: 'blomsterbutikken', en: 'flower shop' },
   { a: 'en frisør', the: 'frisøren', en: 'hairdresser’s' },
 ] as const
@@ -783,7 +783,7 @@ function adjectiveDrill(): GeneratedCloze {
 
 const LOST_PLACES = [
   { da: 'på sofaen', en: 'on the sofa' },
-  { da: 'i entréen', en: 'in the hall' },
+  { da: 'i entreen', en: 'in the hall' },
   { da: 'under sengen', en: 'under the bed' },
   { da: 'nede i kælderen', en: 'down in the basement' },
   { da: 'oppe på loftet', en: 'up in the attic' },
@@ -1216,7 +1216,7 @@ const OVER_THERE = [
   { text: 'Hun studerer i Berlin, og hendes kæreste flytter ___ i januar.', en: 'She studies in Berlin, and her boyfriend is moving down there in January.', a: 'derned', hint: '(down there, movement)' },
   { text: 'Hvordan er vejret i Spanien? – Det er varmt ___.', en: 'What is the weather like in Spain? – It is hot down there.', a: 'dernede', hint: '(down there, place)' },
   { text: 'Det er koldt ___. Tag en jakke på, før du går ud.', en: 'It is cold out there. Put on a jacket before you go out.', a: 'derude', hint: '(out there, place)' },
-  { text: 'Kan du se caféen på hjørnet? Lad os gå ___.', en: 'Can you see the café on the corner? Let’s go over there.', a: 'derhen', hint: '(over there, movement)' },
+  { text: 'Kan du se cafeen på hjørnet? Lad os gå ___.', en: 'Can you see the cafe on the corner? Let’s go over there.', a: 'derhen', hint: '(over there, movement)' },
 ] as const
 
 /** Place or movement far away: deroppe/derop, derovre/derover … */
@@ -1782,7 +1782,7 @@ const KENDER_VED = [
   { text: '___ du min kollega Søren?', en: 'Do you know my colleague Søren?', a: 'kender' },
   { text: 'Jeg ___ ikke, hvor han bor.', en: 'I don’t know where he lives.', a: 'ved' },
   { text: '___ du, hvad klokken er?', en: 'Do you know what time it is?', a: 'ved' },
-  { text: 'Jeg ___ en god café i nærheden.', en: 'I know a good café nearby.', a: 'kender' },
+  { text: 'Jeg ___ en god cafe i nærheden.', en: 'I know a good cafe nearby.', a: 'kender' },
   { text: 'Kommer bussen snart? – Det ___ jeg ikke.', en: 'Is the bus coming soon? – I don’t know.', a: 'ved' },
   { text: 'Vi ___ ikke København så godt endnu.', en: 'We don’t know Copenhagen very well yet.', a: 'kender' },
   { text: 'Hun ___ alt om fodbold.', en: 'She knows everything about football.', a: 'ved' },

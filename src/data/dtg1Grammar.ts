@@ -22,7 +22,7 @@ export const DTG1_GRAMMAR_UNITS: Unit[] = [
       points: [
         'Countries and towns: i. Islands: på. i Danmark, i Århus, i Japan – på Bornholm, på Fyn, på Sjælland, på Kreta. An island that is a country counts as a country: i Filippinerne.',
         'Copenhagen areas: på Amager, på Frederiksberg, på Christianshavn, på Islands Brygge, på Østerbro, på Nørrebro, på Vesterbro – but i centrum, i indre by, i Valby, i Vanløse, i Brønshøj, i Sydhavnen, i Nordvest.',
-        'på + many places you go to for a purpose: på arbejde, på café, på bar, på restaurant, på biblioteket, på museum, på posthuset, på kursus.',
+        'på + many places you go to for a purpose: på arbejde, på cafe, på bar, på restaurant, på biblioteket, på museum, på posthuset, på kursus.',
         'til + activities and events: til fodbold, til tennis, til fitness, til dans, til dansk, til møde, til fest, til fødselsdag, til koncert.',
         'i + some buildings and shops: i biografen, i teatret, i byen, i skole, i svømmehallen, i kiosken, i supermarkedet, i Netto, i Føtex.',
         'hos = at someone’s place (no movement), til = to (movement): Jeg var hos lægen. Jeg skal til lægen. hjemme hos / hjem til: Jeg var hjemme hos min mor. Vil du med hjem til mig?',
@@ -45,7 +45,7 @@ export const DTG1_GRAMMAR_UNITS: Unit[] = [
         table: [
           ['på', 'til', 'i', 'til / hos'],
           ['arbejde', 'tennis', 'skole', 'lægen'],
-          ['café, bar', 'fodbold', 'biografen', 'tandlægen'],
+          ['cafe, bar', 'fodbold', 'biografen', 'tandlægen'],
           ['restaurant', 'fitness', 'byen', 'bageren'],
           ['biblioteket', 'dans, dansk', 'teatret', 'frisøren'],
           ['museum', 'møde, fest', 'svømmehallen', 'min mor'],
@@ -56,7 +56,7 @@ export const DTG1_GRAMMAR_UNITS: Unit[] = [
     ],
     words: [
       { da: 'på arbejde', en: 'at work / to work' },
-      { da: 'på café', en: 'at / to a café' },
+      { da: 'på cafe', en: 'at / to a cafe' },
       { da: 'på biblioteket', en: 'at / to the library' },
       { da: 'på posthuset', en: 'at / to the post office' },
       { da: 'på kursus', en: 'on a course' },

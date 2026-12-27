@@ -1,5 +1,7 @@
-import type { LearnBlock, Unit } from '../data/types'
-import { isWordLearned, isWordSeen } from '../lib/words'
+import { useState } from 'react'
+import type { LearnBlock, Unit, Word } from '../data/types'
+import { getMark, setMark, setMarks, type Mark } from '../lib/marks'
+import { wordCategory, type Category } from '../lib/words'
 import { SpeakButton } from './Speak'
 
 /** A small table from a unit's reference material. The first row is the header. */
@@ -58,33 +60,111 @@ export function GrammarCard({ unit }: { unit: Unit }) {
   )
 }
 
-/** The unit's word list with learning status and audio. */
-export function WordList({ unit }: { unit: Unit }) {
+const CATEGORY_LABEL: Record<Category, string> = {
+  new: 'New',
+  once: 'Known once',
+  tricky: 'Tricky',
+  known: 'Well known',
+}
+
+const MARKS: Mark[] = ['once', 'tricky', 'known']
+
+/**
+ * The unit's word list with audio. With `editable`, every word can be sorted by hand into known
+ * once, tricky or well known, and the list can be filtered by those categories.
+ */
+export function WordList({ unit, editable = false, onChange }: { unit: Unit; editable?: boolean; onChange?: () => void }) {
+  const [, setVersion] = useState(0)
+  const [filter, setFilter] = useState<Category | 'all'>('all')
+  const changed = () => {
+    setVersion((v) => v + 1)
+    onChange?.()
+  }
+  const categories = new Map(unit.words.map((w) => [w, wordCategory(w)]))
+  const count = (c: Category) => unit.words.filter((w) => categories.get(w) === c).length
+  const shown = filter === 'all' ? unit.words : unit.words.filter((w) => categories.get(w) === filter)
+
+  const toggle = (w: Word, mark: Mark) => {
+    // Clicking your own mark again takes it away, and the answers decide again.
+    setMark(w, getMark(w) === mark ? null : mark)
+    changed()
+  }
+
   return (
     <>
-      <ul className="words">
-        {unit.words.map((w) => {
-          const shown = w.gender ? `${w.gender} ${w.da}` : w.da
-          const status = isWordLearned(w) ? 'learned' : isWordSeen(w) ? 'learning' : 'new'
+      {editable && (
+        <div className="word-filter" role="group" aria-label="Show words">
+          <button className={filter === 'all' ? 'chip active' : 'chip'} onClick={() => setFilter('all')}>
+            All {unit.words.length}
+          </button>
+          {(['new', ...MARKS] as Category[]).map((c) => (
+            <button key={c} className={filter === c ? `chip active ${c}` : `chip ${c}`} onClick={() => setFilter(c)}>
+              {CATEGORY_LABEL[c]} {count(c)}
+            </button>
+          ))}
+        </div>
+      )}
+      <ul className={editable ? 'words editable' : 'words'}>
+        {shown.map((w) => {
+          const word = w.gender ? `${w.gender} ${w.da}` : w.da
+          const category = categories.get(w)!
+          const own = getMark(w)
           return (
             <li key={w.da}>
-              <span className={`dot ${status}`} title={status} />
+              <span className={`dot ${category}`} title={CATEGORY_LABEL[category]} />
               <span className="da" lang="da">
-                {shown}
+                {word}
               </span>
               <span className="en">
                 {w.en}
                 {w.note && <small> · {w.note}</small>}
               </span>
-              <SpeakButton text={shown} />
+              <SpeakButton text={word} />
+              {editable && (
+                <span className="marks" role="group" aria-label={`Mark ${w.da}`}>
+                  {MARKS.map((m) => (
+                    <button
+                      key={m}
+                      className={`mark ${m}${category === m ? ' on' : ''}${own === m ? ' own' : ''}`}
+                      aria-pressed={category === m}
+                      title={own === m ? `${CATEGORY_LABEL[m]} (your mark – click to remove it)` : `Mark as ${CATEGORY_LABEL[m].toLowerCase()}`}
+                      onClick={() => toggle(w, m)}
+                    >
+                      {CATEGORY_LABEL[m]}
+                    </button>
+                  ))}
+                </span>
+              )}
             </li>
           )
         })}
       </ul>
+      {shown.length === 0 && <p className="muted">No words here.</p>}
+      {editable && shown.length > 0 && (
+        <div className="bulk-marks">
+          <span className="muted">Mark all {shown.length} shown as</span>
+          {MARKS.map((m) => (
+            <button key={m} className="chip" onClick={() => (setMarks(shown, m), changed())}>
+              {CATEGORY_LABEL[m].toLowerCase()}
+            </button>
+          ))}
+          {shown.some((w) => getMark(w) !== null) && (
+            <button className="link-btn" onClick={() => (setMarks(shown.filter((w) => getMark(w) !== null), null), changed())}>
+              remove my marks
+            </button>
+          )}
+        </div>
+      )}
       <p className="legend muted">
-        <span className="dot new" /> new <span className="dot learning" /> learning <span className="dot learned" /> learned
-        (right on two different days)
+        <span className="dot new" /> new <span className="dot once" /> known once <span className="dot tricky" /> tricky{' '}
+        <span className="dot known" /> well known
       </p>
+      {editable && (
+        <p className="muted small">
+          The app sorts words by your answers. Your own marks come first: well-known words leave the new words, the
+          practice and the reviews, and tricky words come back more often. Click your mark again to remove it.
+        </p>
+      )}
     </>
   )
 }

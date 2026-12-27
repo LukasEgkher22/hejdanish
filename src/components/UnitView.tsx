@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Unit } from '../data/types'
 import { learnCounts, ROUND_SIZE } from '../lib/learn'
 import { GrammarCard, WordList } from './UnitReference'
@@ -10,6 +11,8 @@ interface Props {
 }
 
 export function UnitView({ unit, onLearn, onPractice, onBack }: Props) {
+  // Marking words changes the counts and the learn button.
+  const [, setMarked] = useState(0)
   const { total, fresh, tricky } = learnCounts(unit)
   const learnLabel =
     fresh > 0
@@ -53,10 +56,10 @@ export function UnitView({ unit, onLearn, onPractice, onBack }: Props) {
       <div className="card">
         <h3>Words</h3>
         <p className="muted">
-          {total - fresh} of {total} words done once
-          {tricky > 0 && ` · ${tricky} tricky (wrong more than half of the time)`}
+          {total - fresh} of {total} words done once or marked
+          {tricky > 0 && ` · ${tricky} tricky`}
         </p>
-        <WordList unit={unit} />
+        <WordList unit={unit} editable onChange={() => setMarked((n) => n + 1)} />
       </div>
 
       <button className="primary wide" onClick={onPractice}>

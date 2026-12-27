@@ -36,7 +36,7 @@ const LIVE_PLACES: PrepItem[] = [
 ]
 
 const GO_PLACES: PrepItem[] = [
-  ...['arbejde', 'café', 'bar', 'restaurant', 'biblioteket', 'museum', 'posthuset', 'kursus'].map((p) => ({ prep: 'på', place: p, en: p, why: 'på + places you go to for a purpose' })),
+  ...['arbejde', 'cafe', 'bar', 'restaurant', 'biblioteket', 'museum', 'posthuset', 'kursus'].map((p) => ({ prep: 'på', place: p, en: p, why: 'på + places you go to for a purpose' })),
   ...['tennis', 'fodbold', 'fitness', 'dans', 'dansk', 'møde', 'fest', 'fødselsdag', 'koncert'].map((p) => ({ prep: 'til', place: p, en: p, why: 'til + activities and events' })),
   ...['biografen', 'teatret', 'byen', 'svømmehallen', 'kiosken', 'supermarkedet', 'Netto'].map((p) => ({ prep: 'i', place: p, en: p, why: 'i + these buildings and shops' })),
 ]
@@ -281,7 +281,7 @@ const ADJ_PAIRS: Record<string, string[]> = {
   have: ['stor', 'lille', 'smuk', 'dejlig', 'hyggelig'],
   stol: ['ny', 'gammel', 'dyr', 'billig', 'komfortabel', 'grim', 'moderne'],
   sofa: ['stor', 'lille', 'ny', 'gammel', 'dyr', 'billig', 'komfortabel', 'grim'],
-  café: ['lille', 'ny', 'hyggelig', 'dyr', 'billig', 'typisk'],
+  cafe: ['lille', 'ny', 'hyggelig', 'dyr', 'billig', 'typisk'],
   restaurant: ['ny', 'dyr', 'billig', 'god', 'dårlig', 'berømt', 'international'],
   museum: ['stor', 'lille', 'ny', 'gammel', 'interessant', 'berømt', 'kedelig', 'spændende'],
   kamera: ['ny', 'gammel', 'dyr', 'billig', 'god', 'praktisk'],
@@ -544,7 +544,7 @@ function changeStory(): Story {
   ])
   const floorWords = ['', 'første', 'anden', 'tredje', 'fjerde', 'femte']
 
-  say(`${n} er på café på ${street}.`, `${n} is at a café on ${street}.`)
+  say(`${n} er på cafe på ${street}.`, `${n} is at a cafe on ${street}.`)
   items.forEach((i) => say(`${i.da[0].toUpperCase()}${i.da.slice(1)} koster ${i.price} kroner.`, `${i.da} costs ${i.price} kroner.`))
   say(`Tjeneren: Det bliver ${total} kroner. Skal det være kontant eller med dankort?`, `The waiter: That comes to ${total} kroner. Cash or card?`)
   if (pays === 'kontant') {

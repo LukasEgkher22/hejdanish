@@ -114,7 +114,7 @@ export const NOUNS: NounForms[] = [
   { gender: 'en', da: "by", definite: "byen", plural: "byer", en: "town" },
   { gender: 'en', da: "bygning", definite: "bygningen", plural: "bygninger", en: "building" },
   { gender: 'en', da: "båd", definite: "båden", plural: "både", en: "boat" },
-  { gender: 'en', da: "café", definite: "caféen", plural: "caféer", en: "café" },
+  { gender: 'en', da: "cafe", definite: "cafeen", plural: "cafeer", en: "cafe" },
   { gender: 'en', da: "chef", definite: "chefen", plural: "chefer", en: "boss" },
   { gender: 'en', da: "computer", definite: "computeren", plural: "computere", en: "computer" },
   { gender: 'en', da: "cykel", definite: "cyklen", plural: "cykler", en: "bike" },

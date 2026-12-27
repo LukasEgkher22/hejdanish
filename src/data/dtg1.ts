@@ -430,8 +430,8 @@ export const DTG1_UNITS: Unit[] = [
     id: 'dtg1-p4',
     book: DTG1_BOOK,
     title: 'Indkøb og ud at spise',
-    titleEn: 'P4 · Café, furniture shop, deli',
-    intro: 'Order in a café, buy furniture and shop in a deli. You practise nogen/noget/nogle, mange/meget and the definite form (sofaen, stolene).',
+    titleEn: 'P4 · Cafe, furniture shop, deli',
+    intro: 'Order in a cafe, buy furniture and shop in a deli. You practise nogen/noget/nogle, mange/meget and the definite form (sofaen, stolene).',
     level: 'A1',
     emoji: '☕',
     grammar: {
@@ -731,7 +731,7 @@ export const DTG1_UNITS: Unit[] = [
       { da: 'at låne', en: 'to borrow' },
       { da: 'kedelig', en: 'boring' },
       { da: 'færdig', en: 'finished / done' },
-      { da: 'God idé!', en: 'Good idea!' },
+      { da: 'God ide!', en: 'Good idea!' },
       { da: 'Det er en aftale.', en: 'It’s a deal.' },
       { da: 'hjem', en: 'home (movement)', note: 'Jeg går hjem.' },
       { da: 'hjemme', en: 'at home', note: 'Jeg er hjemme.' },
@@ -818,7 +818,7 @@ export const DTG1_UNITS: Unit[] = [
       { text: 'Vi har været ___ Bornholm.', answers: ['på'], en: 'We have been to Bornholm.' },
       { text: 'Hun har aldrig været ___ Ribe.', answers: ['i'], en: 'She has never been to Ribe.' },
       { text: 'Jeg synes, det er et ___ land.', answers: ['smukt'], en: 'I think it is a beautiful country.', hint: '(beautiful)' },
-      { text: 'Der er mange ___ caféer.', answers: ['hyggelige'], en: 'There are many cosy cafés.', hint: '(cosy)' },
+      { text: 'Der er mange ___ cafeer.', answers: ['hyggelige'], en: 'There are many cosy cafes.', hint: '(cosy)' },
       { text: 'Jeg skal lige på posthuset, og så ___ jeg på arbejde.', answers: ['skal'], en: 'I just have to go to the post office, and then I am going to work.' },
     ],
     questions: [

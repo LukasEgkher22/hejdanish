@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { asProgress, clearProgress, mergeProgress, readProgress, writeProgress } from './progress'
+import { reloadMarks } from './marks'
 import { reloadCards } from './srs'
 import { onSave } from './storage'
 import { supabase } from './supabase'
@@ -53,6 +54,7 @@ async function pullAndMerge(user: User) {
     const merged = mergeProgress(readProgress(), asProgress(data?.data))
     writeProgress(merged)
     reloadCards()
+    reloadMarks()
     await upload(user.id)
     setState({ status: 'synced' })
   } catch (e) {
@@ -163,6 +165,7 @@ export async function signOut(): Promise<void> {
   if (uploaded) {
     clearProgress()
     reloadCards()
+    reloadMarks()
     setState({}) // re-render with the cleared progress
   }
 }

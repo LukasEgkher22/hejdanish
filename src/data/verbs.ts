@@ -4,7 +4,7 @@
 
 import { VERBS, type VerbForms } from './dtg1Lists'
 
-export type Module = 1 | 2
+export type Module = 1 | 2 | 4
 
 export interface TrainerVerb extends VerbForms {
   modules: Module[]
@@ -114,6 +114,77 @@ const MODULE_2: Row[] = [
   ['vise', 'viser', 'viste', 'har vist', 'vis', 'show'],
 ]
 
+/** Verbs that come up for the first time in module 4 (Danish to Go 4). */
+const MODULE_4: Row[] = [
+  ['abonnere på', 'abonnerer på', 'abonnerede på', 'har abonneret på', 'abonner på', 'subscribe to'],
+  ['bakke op', 'bakker op', 'bakkede op', 'har bakket op', 'bak op', 'support / back'],
+  ['bytte', 'bytter', 'byttede', 'har byttet', 'byt', 'swap / exchange'],
+  ['dele', 'deler', 'delte', 'har delt', 'del', 'share / divide'],
+  ['drive', 'driver', 'drev', 'har drevet', 'driv', 'run (a business)'],
+  ['eje', 'ejer', 'ejede', 'har ejet', '-', 'own'],
+  ['forandre', 'forandrer', 'forandrede', 'har forandret', 'forandr', 'change (deeply)'],
+  ['forbyde', 'forbyder', 'forbød', 'har forbudt', 'forbyd', 'ban / forbid'],
+  ['foretrække', 'foretrækker', 'foretrak', 'har foretrukket', 'foretræk', 'prefer'],
+  ['forkæle', 'forkæler', 'forkælede', 'har forkælet', 'forkæl', 'spoil / treat'],
+  ['fortryde', 'fortryder', 'fortrød', 'har fortrudt', 'fortryd', 'regret'],
+  ['følge', 'følger', 'fulgte', 'har fulgt', 'følg', 'follow'],
+  ['game', 'gamer', 'gamede', 'har gamet', 'gam', 'play video games'],
+  ['gamble', 'gambler', 'gamblede', 'har gamblet', '-', 'gamble'],
+  ['genanvende', 'genanvender', 'genanvendte', 'har genanvendt', 'genanvend', 'recycle'],
+  ['gide', 'gider', 'gad', 'har gidet', '-', 'bother / feel like'],
+  ['glemme', 'glemmer', 'glemte', 'har glemt', 'glem', 'forget'],
+  ['investere', 'investerer', 'investerede', 'har investeret', 'invester', 'invest'],
+  ['kassere', 'kasserer', 'kasserede', 'har kasseret', 'kasser', 'throw away / discard'],
+  ['lade', 'lader', 'lod', 'har ladet', 'lad', 'let'],
+  ['mindske', 'mindsker', 'mindskede', 'har mindsket', 'mindsk', 'reduce'],
+  ['orke', 'orker', 'orkede', 'har orket', '-', 'have the energy for'],
+  ['overveje', 'overvejer', 'overvejede', 'har overvejet', 'overvej', 'consider'],
+  ['prutte', 'prutter', 'pruttede', 'har pruttet', 'prut', 'haggle'],
+  ['reducere', 'reducerer', 'reducerede', 'har reduceret', 'reducer', 'reduce'],
+  ['reparere', 'reparerer', 'reparerede', 'har repareret', 'reparer', 'repair'],
+  ['returnere', 'returnerer', 'returnerede', 'har returneret', 'returner', 'return (goods)'],
+  ['scrolle', 'scroller', 'scrollede', 'har scrollet', 'scroll', 'scroll'],
+  ['skifte', 'skifter', 'skiftede', 'har skiftet', 'skift', 'change / replace'],
+  ['skimme', 'skimmer', 'skimmede', 'har skimmet', 'skim', 'skim'],
+  ['sludre', 'sludrer', 'sludrede', 'har sludret', 'sludr', 'chat'],
+  ['sortere', 'sorterer', 'sorterede', 'har sorteret', 'sorter', 'sort'],
+  ['sprede', 'spreder', 'spredte', 'har spredt', 'spred', 'spread'],
+  ['stige', 'stiger', 'steg', 'er steget', 'stig', 'rise'],
+  ['støtte', 'støtter', 'støttede', 'har støttet', 'støt', 'support'],
+  ['supplere', 'supplerer', 'supplerede', 'har suppleret', 'suppler', 'complement'],
+  ['tilhøre', 'tilhører', 'tilhørte', 'har tilhørt', '-', 'belong to'],
+  ['tiltrække', 'tiltrækker', 'tiltrak', 'har tiltrukket', 'tiltræk', 'attract'],
+  ['udlede', 'udleder', 'udledte', 'har udledt', 'udled', 'emit'],
+  ['udveksle', 'udveksler', 'udvekslede', 'har udvekslet', 'udveksl', 'exchange'],
+  ['udvikle sig', 'udvikler sig', 'udviklede sig', 'har udviklet sig', 'udvikl dig', 'develop'],
+  ['undgå', 'undgår', 'undgik', 'har undgået', 'undgå', 'avoid'],
+  ['veksle', 'veksler', 'vekslede', 'har vekslet', 'veksl', 'change (money)'],
+  ['ændre', 'ændrer', 'ændrede', 'har ændret', 'ændr', 'change / adjust'],
+  ['øge', 'øger', 'øgede', 'har øget', 'øg', 'increase'],
+  ['erstatte', 'erstatter', 'erstattede', 'har erstattet', 'erstat', 'replace'],
+  ['forudsige', 'forudsiger', 'forudsagde', 'har forudsagt', 'forudsig', 'predict'],
+  ['hæve', 'hæver', 'hævede', 'har hævet', 'hæv', 'withdraw (money) / raise'],
+  ['installere', 'installerer', 'installerede', 'har installeret', 'installer', 'install'],
+  ['levere', 'leverer', 'leverede', 'har leveret', 'lever', 'deliver'],
+  ['nå', 'når', 'nåede', 'har/er nået', 'nå', 'reach / manage (in time)'],
+  ['nøjes med', 'nøjes med', 'nøjedes med', 'har nøjedes med', 'nøjes med', 'make do with'],
+  ['overføre', 'overfører', 'overførte', 'har overført', 'overfør', 'transfer'],
+  ['overvåge', 'overvåger', 'overvågede', 'har overvåget', 'overvåg', 'monitor / watch'],
+  ['påvirke', 'påvirker', 'påvirkede', 'har påvirket', 'påvirk', 'affect / influence'],
+  ['rette', 'retter', 'rettede', 'har rettet', 'ret', 'correct'],
+  ['stole på', 'stoler på', 'stolede på', 'har stolet på', 'stol på', 'trust / rely on'],
+  ['styre', 'styrer', 'styrede', 'har styret', 'styr', 'control / steer'],
+  ['trænge til', 'trænger til', 'trængte til', 'har trængt til', '-', 'need (badly)'],
+  ['tvivle på', 'tvivler på', 'tvivlede på', 'har tvivlet på', 'tvivl på', 'doubt'],
+  ['undvære', 'undværer', 'undværede', 'har undværet', 'undvær', 'do without'],
+]
+
+/** Verbs of earlier modules that module 4 uses again, alone or in a phrase (holde øje med, se frem til). */
+const ALSO_MODULE_4 = new Set([
+  'blive', 'forurene', 'få', 'gå', 'gøre', 'handle om', 'have', 'holde', 'komme', 'lave', 'prøve', 'regne', 'se', 'spare op',
+  'sælge', 'søge', 'tabe', 'tage', 'være',
+])
+
 /** Verbs of module 1 that module 2 teaches again, alone or in a phrase (have råd til, stå på ski). */
 const ALSO_MODULE_2 = new Set([
   'bade', 'blive', 'flytte', 'få', 'glæde sig', 'have', 'håbe', 'kende', 'kunne', 'lave', 'leje', 'læse',
@@ -127,9 +198,13 @@ const ALTERNATIVES: Record<string, Pick<TrainerVerb, 'pastAlt' | 'perfectAlt'>> 
 
 const forms = ([inf, present, past, perfect, imperative, en]: Row): VerbForms => ({ inf, present, past, perfect, imperative, en })
 
+const withModule4 = (v: TrainerVerb): TrainerVerb => (ALSO_MODULE_4.has(v.inf) ? { ...v, modules: [...v.modules, 4] } : v)
+
 export const TRAINER_VERBS: TrainerVerb[] = [
   ...[...VERBS, ...MORE_MODULE_1.map(forms)].map((v): TrainerVerb => ({ ...v, modules: ALSO_MODULE_2.has(v.inf) ? [1, 2] : [1] })),
   ...MODULE_2.map((row): TrainerVerb => ({ ...forms(row), modules: [2] })),
+  ...MODULE_4.map((row): TrainerVerb => ({ ...forms(row), modules: [4] })),
 ]
+  .map(withModule4)
   .map((v) => ({ ...v, ...ALTERNATIVES[v.inf] }))
   .sort((a, b) => a.inf.localeCompare(b.inf, 'da'))

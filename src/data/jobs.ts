@@ -102,7 +102,7 @@ export const JOBS: Job[] = [
 
   // Mad og service
   { da: 'kok', en: 'chef / cook', field: 'mad', pl: 'kokke', enPl: 'chefs', place: 'på en restaurant', placeEn: 'at a restaurant', does: 'laver mad til gæsterne', doesEn: 'cooks for the guests' },
-  { da: 'tjener', en: 'waiter', field: 'mad', pl: 'tjenere', enPl: 'waiters', place: 'på en café', placeEn: 'at a café', does: 'serverer mad og drikke', doesEn: 'serves food and drinks' },
+  { da: 'tjener', en: 'waiter', field: 'mad', pl: 'tjenere', enPl: 'waiters', place: 'på en cafe', placeEn: 'at a cafe', does: 'serverer mad og drikke', doesEn: 'serves food and drinks' },
   { da: 'frisør', en: 'hairdresser', field: 'mad', pl: 'frisører', enPl: 'hairdressers', place: 'i en frisørsalon', placeEn: 'in a hair salon', does: 'klipper hår', doesEn: 'cuts hair' },
 
   // Butik og transport

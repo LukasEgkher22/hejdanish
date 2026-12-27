@@ -10,13 +10,19 @@ export interface CheckResult {
   expected: string
   /** Short explanation when the answer was close but not quite right. */
   hint?: string
+  /** The content was right, only the form was missing (a short answer, digits): worth a second try. */
+  retry?: boolean
 }
 
-/** Lowercase, trim, drop punctuation and collapse spaces. */
+/**
+ * Lowercase, trim, drop punctuation and collapse spaces. The accent on é is optional in Danish
+ * (café/cafe, idé/ide, entré/entre, én/en), so it never counts as a mistake.
+ */
 export function normalize(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFC')
+    .replace(/é/g, 'e')
     .replace(/[.,!?;:"'()…]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
@@ -102,11 +108,11 @@ export function checkSentence(
 
   const inWords = numbersAsWords(input)
   if (inWords !== input && checkAnswer(inWords, full).verdict === 'correct') {
-    return { verdict: 'almost', expected, hint: 'Right! Now write the number in words.' }
+    return { verdict: 'almost', expected, hint: 'Right! Now write the number in words.', retry: true }
   }
 
   const short = checkAnswer(inWords, [...answers, ...answers.map(numbersAsWords)]).verdict
-  if (short === 'correct') return { verdict: 'almost', expected, hint: 'Right, but answer in a full sentence.' }
+  if (short === 'correct') return { verdict: 'almost', expected, hint: 'Right, but answer in a full sentence.', retry: true }
   if (almost && checkAnswer(inWords, almost.answers).verdict === 'correct') {
     return { verdict: 'almost', expected, hint: almost.hint }
   }

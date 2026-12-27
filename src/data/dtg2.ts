@@ -364,7 +364,7 @@ export const DTG2_UNITS: Unit[] = [
     questions: [
       { q: 'Hvad tager man på om halsen, når det er koldt?', answers: ['et tørklæde', 'tørklæde', 'et halstørklæde'], en: 'What do you put around your neck when it is cold?' },
       { q: 'Hvad tager man på hænderne om vinteren?', answers: ['handsker', 'vanter', 'nogle handsker'], en: 'What do you put on your hands in winter?' },
-      { q: 'Hvor kan man købe brugte ting billigt? Nævn ét sted.', answers: ['på et loppemarked', 'loppemarked', 'et loppemarked', 'i en genbrugsbutik', 'genbrugsbutik', 'en genbrugsbutik', 'på loppemarkedet'], en: 'Where can you buy used things cheaply? Name one place.' },
+      { q: 'Hvor kan man købe brugte ting billigt? Nævn et sted.', answers: ['på et loppemarked', 'loppemarked', 'et loppemarked', 'i en genbrugsbutik', 'genbrugsbutik', 'en genbrugsbutik', 'på loppemarkedet'], en: 'Where can you buy used things cheaply? Name one place.' },
       { q: 'Hvad farve får man, når man blander blå og gul?', answers: ['grøn', 'grønt'], en: 'What colour do you get when you mix blue and yellow?' },
       { q: 'Hvad hedder det, når der er ting over det hele, og intet er på sin plads?', answers: ['rod', 'der er rod', 'det er rod'], en: 'What is it called when there are things everywhere and nothing is in its place?' },
       { q: 'Hvad gør man med ting, man ikke vil have mere?', answers: ['smider dem ud', 'man smider dem ud', 'smider ud', 'sælger dem', 'man sælger dem', 'giver dem væk'], en: 'What do you do with things you don’t want any more?' },
@@ -822,7 +822,7 @@ export const DTG2_GRAMMAR_UNITS: Unit[] = [
         'A relative clause is a subordinate clause: Det er en kollega, der aldrig kommer for sent.',
         'Emphasis with det er/var … der/som: Det var Peter, der lavede maden. Det er min søster, som jeg ringer til.',
         'Questions with hvem/hvad as subject get der in indirect questions: Ved du, hvem der kommer? Jeg ved ikke, hvad der skete.',
-        'den = an en-word, det = an et-word, de = plural: Har du set min jakke? – Ja, den hænger i entréen. Hvor er mine nøgler? – De ligger på bordet.',
+        'den = an en-word, det = an et-word, de = plural: Har du set min jakke? – Ja, den hænger i entreen. Hvor er mine nøgler? – De ligger på bordet.',
         'det for a whole sentence or idea: Kommer du i morgen? – Det ved jeg ikke. Vil du med? – Ja, det vil jeg gerne.',
       ],
     },

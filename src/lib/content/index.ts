@@ -22,6 +22,7 @@ import {
   dtg2p5,
   dtg2p6,
 } from './dtg2'
+import { dtg4AlHel, dtg4Infinitiv, dtg4Konjunktioner, dtg4Passiv, dtg4VaereBlive, dtg4p1, dtg4p2, dtg4p3, dtg4p4, dtg4p5, dtg4p6 } from './dtg4'
 import { familie } from './familie'
 import { fritid } from './fritid'
 import { hej } from './hej'
@@ -63,6 +64,17 @@ const OWN: Record<string, UnitContent> = {
   'dtg2-adverbier': dtg2Adverbier,
   'dtg2-kender-ved': dtg2KenderVed,
   'dtg2-refleksiv': dtg2Refleksiv,
+  'dtg4-p1': dtg4p1,
+  'dtg4-p2': dtg4p2,
+  'dtg4-p3': dtg4p3,
+  'dtg4-p4': dtg4p4,
+  'dtg4-p5': dtg4p5,
+  'dtg4-p6': dtg4p6,
+  'dtg4-passiv': dtg4Passiv,
+  'dtg4-al-hel': dtg4AlHel,
+  'dtg4-vaere-blive-have-faa': dtg4VaereBlive,
+  'dtg4-infinitiv': dtg4Infinitiv,
+  'dtg4-konjunktioner': dtg4Konjunktioner,
   hej, pronomen, spoergeord, tal, familie, mad, hjem, tid, by, arbejde, jobs, fritid, vejr }
 
 /** Book units also get the generated exercises and stories of the topic units merged into them. */

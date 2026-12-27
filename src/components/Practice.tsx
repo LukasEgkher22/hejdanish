@@ -11,6 +11,8 @@ import { synonymHint } from '../lib/synonyms'
 import { AnswerInput } from './AnswerInput'
 import { Feedback } from './Feedback'
 import { ReadFirst } from './UnitReference'
+import { WordBankExercise } from './WordBankExercise'
+import type { CheckResult as GapResult } from '../lib/check'
 
 interface Props {
   unit: Unit
@@ -33,6 +35,8 @@ function instructionOf(ex: Exercise): string {
       return ex.story ? 'Read the text and answer in Danish' : 'Answer in Danish'
     case 'number':
       return numberInstruction(ex.item)
+    case 'wordBank':
+      return 'Fill in the text'
   }
 }
 
@@ -46,16 +50,20 @@ function promptOf(ex: Exercise): string {
       return ex.q
     case 'number':
       return ex.item.display
+    case 'wordBank':
+      return ex.bank.title
   }
 }
 
 function expectedOf(ex: Exercise): string {
   if (ex.kind === 'question' && ex.full) return ex.full[0]
+  if (ex.kind === 'wordBank') return ''
   return ex.kind === 'toDanish' ? expectedDanish(ex.word) : ex.answers[0]
 }
 
 function check(ex: Exercise, input: string): CheckResult {
   if (ex.kind === 'toDanish') return checkWord(input, ex.word)
+  if (ex.kind === 'wordBank') return { verdict: 'wrong', expected: '' }
   if (ex.kind === 'question' && ex.full) return checkSentence(input, { ...ex, full: ex.full })
   const result = checkAnswer(input, ex.answers)
   const almost = ex.kind === 'question' ? ex.almost : ex.kind === 'number' ? ex.item.almost : undefined
@@ -126,6 +134,8 @@ export function Practice({ unit, onExit }: Props) {
   const [input, setInput] = useState('')
   const [result, setResult] = useState<CheckResult | null>(null)
   const [synonym, setSynonym] = useState<string | undefined>()
+  // A right short answer to a full-sentence question gets a second try: write it as a sentence.
+  const [retrying, setRetrying] = useState<string | undefined>()
   const [showEnglish, setShowEnglish] = useState(false)
   const [mistakes, setMistakes] = useState<Mistake[]>([])
   const [correctCount, setCorrectCount] = useState(0)
@@ -143,6 +153,11 @@ export function Practice({ unit, onExit }: Props) {
       return
     }
     const res = check(exercise, input)
+    if (res.retry && !retrying) {
+      setRetrying(res.hint === 'Right! Now write the number in words.' ? res.hint : 'Right! Now write your answer as a full sentence.')
+      setInput('')
+      return
+    }
     setResult(res)
     const ok = res.verdict === 'correct'
     recordAnswer(ok)
@@ -155,8 +170,21 @@ export function Practice({ unit, onExit }: Props) {
   const next = () => {
     setIndex((i) => i + 1)
     setInput('')
+    setRetrying(undefined)
     setResult(null)
     setShowEnglish(false)
+  }
+
+  /** A word bank is checked inside its own component; every gap counts in the stats. */
+  const wordBankChecked = (ex: Extract<Exercise, { kind: 'wordBank' }>, results: GapResult[], inputs: string[]) => {
+    for (const r of results) recordAnswer(r.verdict === 'correct')
+    const allRight = results.every((r) => r.verdict !== 'wrong')
+    if (allRight) setCorrectCount((c) => c + 1)
+    const wrong = results.flatMap((r, i) =>
+      r.verdict === 'wrong' ? [{ prompt: `${ex.bank.title} (${i + 1})${inputs[i].trim() ? `: ${inputs[i].trim()}` : ''}`, expected: r.expected }] : [],
+    )
+    if (wrong.length) setMistakes((m) => [...m, ...wrong])
+    answerCard(ex.deckKey, allRight)
   }
 
   const restart = () => {
@@ -164,6 +192,7 @@ export function Practice({ unit, onExit }: Props) {
     setIndex(0)
     setInput('')
     setSynonym(undefined)
+    setRetrying(undefined)
     setResult(null)
     setShowEnglish(false)
     setMistakes([])
@@ -207,6 +236,24 @@ export function Practice({ unit, onExit }: Props) {
       <div className="progress" aria-label={`Question ${index + 1} of ${session.length}`}>
         <div className="progress-bar" style={{ width: `${(index / session.length) * 100}%` }} />
       </div>
+      {exercise.kind === 'wordBank' ? (
+        <WordBankExercise
+          key={index}
+          bank={exercise.bank}
+          onChecked={(results, inputs) => wordBankChecked(exercise, results, inputs)}
+          onNext={next}
+          last={index + 1 === session.length}
+        />
+      ) : (
+        renderSingle()
+      )}
+      <ReadFirst unit={unit} />
+    </section>
+  )
+
+  function renderSingle() {
+    return (
+      <>
       <p className="instruction">{instructionOf(exercise)}</p>
 
       {exercise.kind === 'toDanish' && <p className="prompt">{exercise.word.en}</p>}
@@ -240,6 +287,12 @@ export function Practice({ unit, onExit }: Props) {
         </p>
       )}
 
+      {retrying && !result && (
+        <p className="feedback almost" role="status">
+          {retrying}
+        </p>
+      )}
+
       <AnswerInput value={input} onChange={setInput} onSubmit={result ? next : submit} disabled={!!result} />
 
       {result ? (
@@ -259,8 +312,7 @@ export function Practice({ unit, onExit }: Props) {
           Check
         </button>
       )}
-
-      <ReadFirst unit={unit} />
-    </section>
-  )
+      </>
+    )
+  }
 }

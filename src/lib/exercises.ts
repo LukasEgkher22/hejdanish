@@ -5,12 +5,15 @@ import type { Unit, Word } from '../data/types'
 import { wordId } from '../data/units'
 import { checkAnswer, normalize, type CheckResult } from './check'
 import { CONTENT } from './content'
+import type { UnitContent } from './content/types'
 import { randomBeginnerItem, type NumberItem } from './numberExercises'
 import { drawCards } from './deck'
 import { deckKey, unitDrills, unitQuestions } from './questions'
 import { saveRecent, shuffled } from './random'
 import { getCard, isSeen, timesRight } from './srs'
+import { getMark } from './marks'
 import { idsOf } from './words'
+import type { WordBank } from './wordBank'
 
 export type Exercise =
   /** English word → write the Danish word (nouns with en/et). */
@@ -34,6 +37,8 @@ export type Exercise =
     }
   /** A number or ordinal shown in digits → write it in Danish. */
   | { kind: 'number'; item: NumberItem; answers: string[] }
+  /** A text with gaps and a box of words (language in use). */
+  | { kind: 'wordBank'; bank: WordBank; deckKey: string }
 
 export function shuffle<T>(items: T[]): T[] {
   const copy = [...items]
@@ -98,14 +103,20 @@ export function pickWords(unit: Unit, count: number): Word[] {
   const right = (w: Word) => ids(w).reduce((sum, id) => sum + timesRight(id), 0)
   const longestAgo = (words: Word[]) => [...words].sort((a, b) => lastAsked(a) - lastAsked(b))
 
-  const words = shuffle(unit.words)
-  const fresh = words.filter((w) => !ids(w).some(isSeen))
-  const seen = words.filter((w) => ids(w).some(isSeen))
-  const open = longestAgo(seen.filter((w) => right(w) < RIGHT_TO_FINISH))
-  const finished = longestAgo(seen.filter((w) => right(w) >= RIGHT_TO_FINISH))
+  // Marks set by hand: well-known words only fill up an empty deck, tricky words come first among
+  // the words asked again, and a word marked as known once counts as asked before.
+  const all = shuffle(unit.words)
+  const known = all.filter((w) => getMark(w) === 'known')
+  const words = all.filter((w) => getMark(w) !== 'known')
+  const seenOrMarked = (w: Word) => ids(w).some(isSeen) || getMark(w) !== null
+  const fresh = words.filter((w) => !seenOrMarked(w))
+  const seen = words.filter(seenOrMarked)
+  const tricky = longestAgo(seen.filter((w) => getMark(w) === 'tricky'))
+  const open = [...tricky, ...longestAgo(seen.filter((w) => getMark(w) !== 'tricky' && right(w) < RIGHT_TO_FINISH))]
+  const finished = longestAgo(seen.filter((w) => getMark(w) !== 'tricky' && right(w) >= RIGHT_TO_FINISH))
 
   const again = open.slice(0, Math.floor(count * 0.4))
-  const rest = [...fresh, ...open.slice(again.length), ...finished]
+  const rest = [...fresh, ...open.slice(again.length), ...finished, ...longestAgo(known)]
   return [...again, ...rest].slice(0, count)
 }
 
@@ -175,5 +186,26 @@ export function buildSession(unit: Unit): Exercise[] {
   }
 
   saveRecent()
+
+  // Units with word banks get harder step by step: words, then gap sentences and questions, then a
+  // word bank with the words as they go in, then one where you change their form, then the story.
+  const banks = CONTENT[unit.id]?.wordBanks
+  if (banks?.length) {
+    const words = exercises.filter((e) => e.kind === 'toDanish')
+    const rest = exercises.filter((e) => e.kind !== 'toDanish')
+    return [...shuffle(words), ...shuffle(rest), ...wordBankExercises(unit, banks), ...story]
+  }
   return [...shuffle(exercises), ...story]
+}
+
+/** One word bank of level 1 and one of level 2, the ones asked least often first. */
+function wordBankExercises(unit: Unit, banks: NonNullable<UnitContent['wordBanks']>): Exercise[] {
+  const made = banks.map((b) => (typeof b === 'function' ? b() : b))
+  const out: Exercise[] = []
+  for (const level of [1, 2] as const) {
+    const key = (b: WordBank) => `${unit.id}|wordbank|${b.title}`
+    const [bank] = drawCards(made.filter((b) => b.level === level), key, 1)
+    if (bank) out.push({ kind: 'wordBank', bank, deckKey: key(bank) })
+  }
+  return out
 }

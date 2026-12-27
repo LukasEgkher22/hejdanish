@@ -17,7 +17,7 @@ const PLACES = [
   { da: 'bank', def: 'banken', gender: 'en', en: 'bank' },
   { da: 'park', def: 'parken', gender: 'en', en: 'park' },
   { da: 'hospital', def: 'hospitalet', gender: 'et', en: 'hospital' },
-  { da: 'café', def: 'caféen', gender: 'en', en: 'café' },
+  { da: 'cafe', def: 'cafeen', gender: 'en', en: 'cafe' },
 ] as const
 
 const SIDES = [

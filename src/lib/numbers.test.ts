@@ -44,6 +44,11 @@ describe('numberToDanish', () => {
 })
 
 describe('checkAnswer', () => {
+  it('accepts words with or without the accent on é', () => {
+    expect(checkAnswer('på cafe', ['på café']).verdict).toBe('correct')
+    expect(checkAnswer('en god idé', ['en god ide']).verdict).toBe('correct')
+  })
+
   it('ignores case, spaces and punctuation', () => {
     expect(checkAnswer('  Hedder! ', ['hedder']).verdict).toBe('correct')
   })

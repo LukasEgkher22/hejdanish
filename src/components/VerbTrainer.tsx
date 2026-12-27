@@ -14,7 +14,8 @@ type ModuleChoice = Module | 'both'
 const MODULES: { id: ModuleChoice; label: string }[] = [
   { id: 1, label: 'Module 1' },
   { id: 2, label: 'Module 2' },
-  { id: 'both', label: 'Both' },
+  { id: 4, label: 'Module 4' },
+  { id: 'both', label: 'All' },
 ]
 
 const MODES: { id: Mode; label: string }[] = [

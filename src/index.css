@@ -383,12 +383,95 @@ footer {
   background: var(--line);
 }
 
-.dot.learning {
+.dot.learning,
+.dot.once {
   background: var(--warn);
 }
 
-.dot.learned {
+.dot.learned,
+.dot.known {
   background: var(--good);
+}
+
+.dot.tricky {
+  background: var(--bad);
+}
+
+/* Sorting words by hand: known once, tricky, well known. */
+.word-filter,
+.bulk-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 0 10px;
+}
+
+.bulk-marks {
+  margin-top: 12px;
+}
+
+.chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.chip.active {
+  background: var(--text);
+  color: var(--surface);
+  border-color: var(--text);
+}
+
+.words.editable li {
+  grid-template-columns: 12px minmax(0, 1fr) minmax(0, 1.2fr) auto auto;
+}
+
+.marks {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mark {
+  padding: 3px 7px;
+  font-size: 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.mark + .mark {
+  border-left: 1px solid var(--line);
+}
+
+.mark.on.once {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.mark.on.tricky {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.mark.on.known {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.mark.own {
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 currentColor;
+}
+
+.small {
+  font-size: 0.8rem;
 }
 
 .legend {
@@ -591,8 +674,14 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  .words li {
+  .words li,
+  .words.editable li {
     grid-template-columns: 12px 1fr auto;
+  }
+
+  .words.editable .marks {
+    grid-column: 2 / -1;
+    justify-self: start;
   }
 
   .words .en {
@@ -1203,4 +1292,96 @@ footer {
 
 .practice .next + .back {
   margin-left: 14px;
+}
+
+/* Word bank ("language in use"): a box of words and a text with small gaps. */
+.level-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.wb-title {
+  margin: 4px 0 8px;
+}
+
+.wb-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.wb-word {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.wb-word.used {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.wb-text {
+  line-height: 2.2;
+  font-size: 1.05rem;
+}
+
+.wb-gap {
+  white-space: nowrap;
+}
+
+.wb-gap sup {
+  color: var(--muted);
+  font-size: 0.7rem;
+  margin-right: 2px;
+}
+
+.wb-input {
+  font: inherit;
+  padding: 1px 6px;
+  border: 0;
+  border-bottom: 2px solid var(--muted);
+  border-radius: 4px 4px 0 0;
+  background: var(--bg);
+  color: var(--text);
+  min-width: 4ch;
+  max-width: 100%;
+}
+
+.wb-input:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+}
+
+.wb-input.correct {
+  background: var(--good-soft);
+  border-bottom-color: var(--good);
+}
+
+.wb-input.almost {
+  background: var(--warn-soft);
+  border-bottom-color: var(--warn);
+}
+
+.wb-input.wrong {
+  background: var(--bad-soft);
+  border-bottom-color: var(--bad);
+  text-decoration: line-through;
+}
+
+.wb-fix {
+  margin-left: 4px;
+  color: var(--good);
+  font-weight: 700;
 }

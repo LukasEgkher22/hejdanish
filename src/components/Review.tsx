@@ -4,7 +4,7 @@ import { checkWord, shuffle } from '../lib/exercises'
 import { dueIds, dueLabel, gradeFor, review } from '../lib/srs'
 import { recordAnswer } from '../lib/stats'
 import { synonymHint } from '../lib/synonyms'
-import { allWords } from '../lib/words'
+import { allWords, isMarkedKnown } from '../lib/words'
 import { AnswerInput } from './AnswerInput'
 import { Feedback } from './Feedback'
 
@@ -13,7 +13,8 @@ export function Review({ onExit }: { onExit: () => void }) {
   const queue = useMemo(() => {
     const all = allWords()
     const due = new Set(dueIds(all.map((w) => w.id)))
-    return shuffle(all.filter((w) => due.has(w.id)))
+    // Words marked as well known are left out of the reviews.
+    return shuffle(all.filter((w) => due.has(w.id) && !isMarkedKnown(w.word)))
   }, [])
   const [index, setIndex] = useState(0)
   const [input, setInput] = useState('')

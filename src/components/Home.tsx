@@ -3,7 +3,7 @@ import { UNITS } from '../data/units'
 import { dueIds, isLearned } from '../lib/srs'
 import { hasDanishVoice } from '../lib/speech'
 import { getStats } from '../lib/stats'
-import { allWords, isWordLearned } from '../lib/words'
+import { allWords, isMarkedKnown, isWordLearned } from '../lib/words'
 
 /** Units grouped by course book, in the order they first appear; the general path comes last. */
 const SECTIONS: { title: string; units: Unit[] }[] = (() => {
@@ -24,8 +24,8 @@ interface Props {
 
 export function Home({ onOpenUnit, onReview, onNumbers, onVerbs, onGames }: Props) {
   const words = allWords()
-  const due = dueIds(words.map((w) => w.id)).length
-  const learned = words.filter((w) => isLearned(w.id)).length
+  const due = dueIds(words.filter((w) => !isMarkedKnown(w.word)).map((w) => w.id)).length
+  const learned = words.filter((w) => isLearned(w.id) || isMarkedKnown(w.word)).length
   const stats = getStats()
   const accuracy = stats.answered ? Math.round((stats.correct / stats.answered) * 100) : 0
 
