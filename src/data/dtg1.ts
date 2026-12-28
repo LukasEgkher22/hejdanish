@@ -4,7 +4,7 @@ import type { Unit } from './types'
 // The words, grammar and topics follow the book; every sentence and story here is written for
 // this app, nothing is copied from the book.
 
-export const DTG1_BOOK = 'Danish to Go 1'
+export const DTG1_BOOK = 'Module 1'
 
 export const DTG1_UNITS: Unit[] = [
   {

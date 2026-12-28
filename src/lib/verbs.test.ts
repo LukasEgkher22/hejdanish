@@ -25,7 +25,7 @@ describe('verb trainer', () => {
   it('has every verb of the units’ word lists, in the right module', () => {
     const missing: string[] = []
     for (const u of UNITS) {
-      const module = u.book?.startsWith('Danish to Go 2') ? 2 : u.book?.startsWith('Danish to Go 4') ? 4 : 1
+      const module = u.book?.startsWith('Module 2') ? 2 : u.book?.startsWith('Module 4') ? 4 : 1
       const known = new Set(verbsFor(module).map((v) => v.inf.split(' ')[0]))
       for (const w of u.words) {
         const verb = w.da.match(/^at (\S+)/)?.[1]

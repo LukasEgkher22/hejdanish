@@ -4,7 +4,7 @@ import type { Unit } from './types'
 // (Studieskolen). The topics, grammar and words follow the book; every sentence, explanation and
 // story here is written for this app, nothing is copied from the book.
 
-export const DTG2_BOOK = 'Danish to Go 2'
+export const DTG2_BOOK = 'Module 2'
 
 export const DTG2_UNITS: Unit[] = [
   {
@@ -726,7 +726,7 @@ export const DTG2_UNITS: Unit[] = [
 // Grammar and vocabulary units built on the resource pages of Danish to Go 2 – topics that the
 // Danish to Go 1 grammar units don't cover yet. All explanations and sentences are written for this app.
 
-export const DTG2_GRAMMAR = 'Danish to Go 2 · Grammar and vocabulary'
+export const DTG2_GRAMMAR = 'Module 2 · Grammar and vocabulary'
 
 export const DTG2_GRAMMAR_UNITS: Unit[] = [
   {

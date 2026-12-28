@@ -50,7 +50,7 @@ export interface LearnBlock {
 
 export interface Unit {
   id: string
-  /** Course book the unit follows, e.g. "Danish to Go 1". Units without one are the general path. */
+  /** Heading the unit is grouped under, e.g. "Module 1". Units without one are the general path. */
   book?: string
   title: string
   titleEn: string

@@ -4,7 +4,7 @@ import type { Unit } from './types'
 // module 4). The topics, grammar and words follow the book; every sentence, explanation and text here is
 // written for this app, nothing is copied from the book. (Module 3 is not in the app yet.)
 
-export const DTG4_BOOK = 'Danish to Go 4'
+export const DTG4_BOOK = 'Module 4'
 
 export const DTG4_UNITS: Unit[] = [
   {
@@ -715,7 +715,7 @@ export const DTG4_UNITS: Unit[] = [
 // Grammar units for module 4, built on the topics of the book's grammar pages and resources that the
 // earlier modules don't cover yet. All explanations and sentences are written for this app.
 
-export const DTG4_GRAMMAR = 'Danish to Go 4 · Grammar'
+export const DTG4_GRAMMAR = 'Module 4 · Grammar'
 
 export const DTG4_GRAMMAR_UNITS: Unit[] = [
   {
