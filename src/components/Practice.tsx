@@ -158,6 +158,18 @@ export function Practice({ unit, onExit }: Props) {
       setInput('')
       return
     }
+    finish(res)
+  }
+
+  /** "I don't know": shows the answer and counts as a mistake. */
+  const giveUp = () => {
+    if (result || exercise.kind !== 'toDanish') return
+    setSynonym(undefined)
+    setInput('')
+    finish({ verdict: 'wrong', expected: expectedDanish(exercise.word) })
+  }
+
+  const finish = (res: CheckResult) => {
     setResult(res)
     const ok = res.verdict === 'correct'
     recordAnswer(ok)
@@ -308,9 +320,16 @@ export function Practice({ unit, onExit }: Props) {
           </button>
         </>
       ) : (
-        <button className="primary next" onClick={submit} disabled={!input.trim()}>
-          Check
-        </button>
+        <div className="row">
+          <button className="primary next" onClick={submit} disabled={!input.trim()}>
+            Check
+          </button>
+          {exercise.kind === 'toDanish' && (
+            <button className="next" onClick={giveUp}>
+              I don’t know
+            </button>
+          )}
+        </div>
       )}
       </>
     )

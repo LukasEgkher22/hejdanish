@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { CheckResult } from '../lib/check'
-import { checkWord, shuffle } from '../lib/exercises'
+import { checkWord, expectedDanish, shuffle } from '../lib/exercises'
 import { dueIds, dueLabel, gradeFor, review } from '../lib/srs'
 import { recordAnswer } from '../lib/stats'
 import { synonymHint } from '../lib/synonyms'
@@ -57,7 +57,18 @@ export function Review({ onExit }: { onExit: () => void }) {
       setInput('')
       return
     }
-    const res = checkWord(input, word)
+    finish(checkWord(input, word))
+  }
+
+  /** "I don't know": shows the answer and counts as a mistake. */
+  const giveUp = () => {
+    if (result) return
+    setSynonym(undefined)
+    setInput('')
+    finish({ verdict: 'wrong', expected: expectedDanish(word) })
+  }
+
+  const finish = (res: CheckResult) => {
     setResult(res)
     recordAnswer(res.verdict === 'correct')
     const card = review(id, gradeFor(res.verdict))
@@ -97,9 +108,16 @@ export function Review({ onExit }: { onExit: () => void }) {
           </button>
         </>
       ) : (
-        <button className="primary next" onClick={submit} disabled={!input.trim()}>
-          Check
-        </button>
+        <div className="row">
+          <button className="primary next" onClick={submit} disabled={!input.trim()}>
+            Check
+          </button>
+          {(
+            <button className="next" onClick={giveUp}>
+              I don’t know
+            </button>
+          )}
+        </div>
       )}
 
       <button className="link-btn back" onClick={onExit}>

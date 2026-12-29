@@ -118,6 +118,16 @@ function Round({ unit, onPractice, onExit, onAgain }: Props & { onAgain: () => v
     setInput('')
   }
 
+  /** "I don't know" (only from memory): shows the word, which comes back later in the round. */
+  const giveUp = () => {
+    if (result) return
+    recordAnswer(false)
+    setSynonym(undefined)
+    setPraise(null)
+    setInput('')
+    setResult({ verdict: 'wrong', expected: expectedDanish(word) })
+  }
+
   const next = () => {
     if (!result) return
     setQueue(afterAnswer(queue, result.verdict))
@@ -174,9 +184,16 @@ function Round({ unit, onPractice, onExit, onAgain }: Props & { onAgain: () => v
           </button>
         </>
       ) : (
-        <button className="primary next" onClick={submit} disabled={!input.trim()}>
-          Check
-        </button>
+        <div className="row">
+          <button className="primary next" onClick={submit} disabled={!input.trim()}>
+            Check
+          </button>
+          {stage === 'memory' && (
+            <button className="next" onClick={giveUp}>
+              I don’t know
+            </button>
+          )}
+        </div>
       )}
 
       <button className="link-btn back" onClick={onExit}>
