@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Unit } from '../data/types'
 import type { CheckResult } from '../lib/check'
 import { checkWord, expectedDanish } from '../lib/exercises'
-import { afterAnswer, learnCounts, maskedWord, memoryHint, ROUND_SIZE, roundProgress, startRound, type LearnItem, type Stage } from '../lib/learn'
+import { afterAnswer, afterHint, letterHint, learnCounts, maskedWord, memoryHint, ROUND_SIZE, roundProgress, startRound, type LearnItem, type Stage } from '../lib/learn'
 import { dueLabel, Rating, review } from '../lib/srs'
 import { recordAnswer } from '../lib/stats'
 import { synonymHint } from '../lib/synonyms'
@@ -35,6 +35,7 @@ function Round({ unit, onPractice, onExit, onAgain }: Props & { onAgain: () => v
   const [input, setInput] = useState('')
   // Only set after a mistake; a right answer goes straight on to the next word.
   const [result, setResult] = useState<CheckResult | null>(null)
+  const [hinted, setHinted] = useState(false)
   const [synonym, setSynonym] = useState<string | undefined>()
   const [praise, setPraise] = useState<{ text: string; da: string } | null>(null)
 
@@ -96,7 +97,7 @@ function Round({ unit, onPractice, onExit, onAgain }: Props & { onAgain: () => v
       setInput('')
       return
     }
-    const res = checkWord(input, word)
+    const res = afterHint(checkWord(input, word), hinted)
     // Copying isn't knowing: only answers from memory count in the statistics.
     if (stage === 'memory') recordAnswer(res.verdict === 'correct')
     if (res.verdict !== 'correct') {
@@ -131,6 +132,7 @@ function Round({ unit, onPractice, onExit, onAgain }: Props & { onAgain: () => v
   const next = () => {
     if (!result) return
     setQueue(afterAnswer(queue, result.verdict))
+    setHinted(false)
     setResult(null)
     setInput('')
   }
@@ -167,6 +169,9 @@ function Round({ unit, onPractice, onExit, onAgain }: Props & { onAgain: () => v
         </p>
       )}
       {stage === 'copy' && word.note && <p className="muted">{word.note}</p>}
+      {hinted && !result && (
+        <p className="learn-word" lang="da" aria-label="Hint">{letterHint(word)}</p>
+      )}
 
       {synonym && (
         <p className="feedback almost" role="status">
@@ -188,6 +193,11 @@ function Round({ unit, onPractice, onExit, onAgain }: Props & { onAgain: () => v
           <button className="primary next" onClick={submit} disabled={!input.trim()}>
             Check
           </button>
+          {stage === 'memory' && (
+            <button className="next" onClick={() => setHinted(true)} disabled={hinted}>
+              Hint
+            </button>
+          )}
           {stage === 'memory' && (
             <button className="next" onClick={giveUp}>
               I don’t know

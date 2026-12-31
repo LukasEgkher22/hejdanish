@@ -4,6 +4,7 @@
 
 import { wordId } from '../data/units'
 import type { Unit, Word } from '../data/types'
+import type { CheckResult } from './check'
 import { expectedDanish } from './exercises'
 import { errorRate, isWordSeen, wordCategory } from './words'
 
@@ -108,6 +109,20 @@ export function maskedWord(word: Word, stage: Stage): string | null {
       return letters.map((c, j) => (LETTER.test(c) && (j !== first || alone) ? '_' : c)).join('')
     })
     .join(' ')
+}
+
+/** The hint button: the first letters and the number of letters, "e_ __ ____" for "en ny bil". */
+export function letterHint(word: Word): string {
+  return maskedWord(word, 'firstLetters')!
+}
+
+/**
+ * A right answer after a hint isn't from memory, so it is graded as wrong and the word comes back
+ * soon. Typing it still helps more than only reading the answer.
+ */
+export function afterHint(result: CheckResult, hinted: boolean): CheckResult {
+  if (!hinted || result.verdict === 'wrong') return result
+  return { ...result, verdict: 'wrong', withHint: true, hint: 'It counts as not known yet, so the word comes back soon.' }
 }
 
 /**

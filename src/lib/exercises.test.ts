@@ -44,6 +44,16 @@ describe('timeToDanish', () => {
   ])('%i:%i → %s', (h, m, expected) => {
     expect(timeToDanish(h, m)[0]).toBe(expected)
   })
+
+  it('also accepts "over halv" and "i halv"', () => {
+    expect(timeToDanish(12, 35)).toContain('fem minutter over halv et')
+    expect(timeToDanish(12, 35)).toContain('fem over halv et')
+    expect(timeToDanish(9, 25)).toContain('fem i halv ti')
+    expect(timeToDanish(9, 20)).toContain('ti minutter i halv ti')
+    expect(timeToDanish(9, 40)).toContain('ti over halv ti')
+    expect(timeToDanish(9, 10)).not.toContain('tyve i halv ti')
+    expect(timeToDanish(9, 50)).not.toContain('tyve over halv ti')
+  })
 })
 
 describe('sessions', () => {

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { CheckResult } from '../lib/check'
+import { afterHint, letterHint } from '../lib/learn'
 import { checkWord, expectedDanish, shuffle } from '../lib/exercises'
 import { dueIds, dueLabel, gradeFor, review } from '../lib/srs'
 import { recordAnswer } from '../lib/stats'
@@ -19,6 +20,7 @@ export function Review({ onExit }: { onExit: () => void }) {
   const [index, setIndex] = useState(0)
   const [input, setInput] = useState('')
   const [result, setResult] = useState<CheckResult | null>(null)
+  const [hinted, setHinted] = useState(false)
   const [synonym, setSynonym] = useState<string | undefined>()
   const [nextInfo, setNextInfo] = useState('')
 
@@ -57,7 +59,7 @@ export function Review({ onExit }: { onExit: () => void }) {
       setInput('')
       return
     }
-    finish(checkWord(input, word))
+    finish(afterHint(checkWord(input, word), hinted))
   }
 
   /** "I don't know": shows the answer and counts as a mistake. */
@@ -78,6 +80,7 @@ export function Review({ onExit }: { onExit: () => void }) {
   const next = () => {
     setIndex((i) => i + 1)
     setInput('')
+    setHinted(false)
     setResult(null)
   }
 
@@ -91,6 +94,9 @@ export function Review({ onExit }: { onExit: () => void }) {
       </div>
       <p className="instruction">{word.gender ? 'Write in Danish, with en or et' : 'Write in Danish'}</p>
       <p className="prompt">{word.en}</p>
+      {hinted && !result && (
+        <p className="learn-word" lang="da" aria-label="Hint">{letterHint(word)}</p>
+      )}
 
       {synonym && (
         <p className="feedback almost" role="status">
@@ -112,6 +118,11 @@ export function Review({ onExit }: { onExit: () => void }) {
           <button className="primary next" onClick={submit} disabled={!input.trim()}>
             Check
           </button>
+          {(
+            <button className="next" onClick={() => setHinted(true)} disabled={hinted}>
+              Hint
+            </button>
+          )}
           {(
             <button className="next" onClick={giveUp}>
               I don’t know

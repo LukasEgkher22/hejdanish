@@ -12,6 +12,16 @@ interface Props {
 }
 
 export function Feedback({ result, extra, speakText, given }: Props) {
+  if (result.withHint) {
+    return (
+      <div className="feedback almost" role="status">
+        <strong>Right, with a hint.</strong> <b lang="da">{result.expected}</b>
+        {speakText && <SpeakButton text={speakText} label="Hear it" />}
+        {result.hint && <p>{result.hint}</p>}
+        {extra && <p className="muted">{extra}</p>}
+      </div>
+    )
+  }
   const title = result.verdict === 'correct' ? 'Rigtigt!' : result.verdict === 'almost' ? 'Næsten!' : 'Ikke helt.'
   return (
     <div className={`feedback ${result.verdict}`} role="status">

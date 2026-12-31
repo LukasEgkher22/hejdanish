@@ -1,5 +1,6 @@
 // Checks a typed answer against the accepted answers and gives friendly feedback.
 
+import { TRAINER_VERBS } from '../data/verbs'
 import { numberToDanish } from './numbers'
 
 export type Verdict = 'correct' | 'almost' | 'wrong'
@@ -12,6 +13,8 @@ export interface CheckResult {
   hint?: string
   /** The content was right, only the form was missing (a short answer, digits): worth a second try. */
   retry?: boolean
+  /** Typed right, but after the hint button: graded as wrong, shown as right with a hint. */
+  withHint?: boolean
 }
 
 /**
@@ -46,6 +49,41 @@ export function editDistance(a: string, b: string): number {
     }
   }
   return prev[b.length]
+}
+
+const SUBJECTS = new Set(['jeg', 'du', 'han', 'hun', 'den', 'det', 'vi', 'i', 'de', 'man', 'klokken'])
+const QUESTION_WORDS = /^hv/
+let verbForms: Set<string> | undefined
+
+/** Present and past forms of all verbs: er, var, har, bor, kommer … */
+function isVerbForm(word: string): boolean {
+  verbForms ??= new Set(TRAINER_VERBS.flatMap((v) => [v.present, v.past].map((f) => f.split(' ')[0])))
+  return verbForms.has(word)
+}
+
+/**
+ * A short answer said as a sentence, for questions without their own list of full sentences:
+ * "Lars er dansker" (subject + verb + answer) or "I forgårs var det lørdag" (time words from the
+ * question + verb + subject + answer). The verb must be one from the question, and the subject a
+ * pronoun or a name from it, so a wrong word order ("forgårs det var lørdag") doesn't pass.
+ * Returns the answer part, or null when the input isn't such a sentence.
+ */
+export function answerInSentence(input: string, question: string): string | null {
+  const words = normalize(input).split(' ')
+  const asked = new Set(normalize(question).split(' '))
+  const names = new Set([...question.matchAll(/\p{Lu}[\p{L}-]*/gu)].map((m) => normalize(m[0])).filter((w) => !QUESTION_WORDS.test(w)))
+  const subject = (w: string) => SUBJECTS.has(w) || names.has(w)
+  const verb = (w: string) => asked.has(w) && isVerbForm(w)
+  // Subject + verb: "Lars er …", "Hun hedder …"
+  if (words.length > 2 && subject(words[0]) && verb(words[1])) return words.slice(2).join(' ')
+  // One or two time words + verb + subject: "I forgårs var det …", "I morgen er det …"
+  for (const t of [1, 2]) {
+    const time = words.slice(0, t)
+    if (words.length > t + 2 && time.every((w) => asked.has(w) && !QUESTION_WORDS.test(w)) && verb(words[t]) && subject(words[t + 1])) {
+      return words.slice(t + 2).join(' ')
+    }
+  }
+  return null
 }
 
 export function checkAnswer(input: string, accepted: string[]): CheckResult {

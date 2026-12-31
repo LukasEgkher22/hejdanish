@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { UNITS, wordId } from '../data/units'
 import { checkWord, expectedDanish } from './exercises'
-import { afterAnswer, learnCounts, maskedWord, memoryHint, ROUND_SIZE, roundProgress, STAGES, startRound } from './learn'
+import { afterAnswer, afterHint, letterHint, learnCounts, maskedWord, memoryHint, ROUND_SIZE, roundProgress, STAGES, startRound } from './learn'
 import { answerHistory, Rating, resetAll, review } from './srs'
 import { errorRate } from './words'
 
@@ -106,6 +106,20 @@ describe('which words come next', () => {
   it('remembers the last ten answers', () => {
     answer(unit, unit.words[0].da, [...Array(10).fill(false), ...Array(6).fill(true)])
     expect(answerHistory(wordId(unit.id, unit.words[0].da))).toBe('0000111111')
+  })
+})
+
+describe('the hint button', () => {
+  it('shows the first letters and the length', () => {
+    expect(letterHint({ da: 'bil', en: 'car', gender: 'en' })).toBe('e_ b__')
+    expect(letterHint({ da: 'at spise', en: 'to eat' })).toBe('at s____')
+  })
+
+  it('grades a right answer after a hint as wrong', () => {
+    const right = { verdict: 'correct' as const, expected: 'en bil' }
+    expect(afterHint(right, false).verdict).toBe('correct')
+    expect(afterHint(right, true)).toMatchObject({ verdict: 'wrong', withHint: true })
+    expect(afterHint({ verdict: 'wrong', expected: 'en bil' }, true).verdict).toBe('wrong')
   })
 })
 

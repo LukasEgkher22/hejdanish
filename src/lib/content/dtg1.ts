@@ -4,7 +4,7 @@
 import { acceptedDanishNumbers, acceptedDanishOrdinals, numberToDanish } from '../numbers'
 import { MONTHS } from '../numberExercises'
 import { aOrAn, cap, genitive, nameDrawer, pick, pickSome, pronouns, randomInt, type Sex } from '../random'
-import { DAYS, timeToDanish } from './tid'
+import { clockAnswers, DAYS, timeToDanish } from './tid'
 import { oneOf, sentences } from './sentences'
 import { storyWriter, type GeneratedCloze, type Story, type StoryQuestion, type UnitContent } from './types'
 
@@ -157,7 +157,7 @@ function clockQuestion(): StoryQuestion {
   const forms = timeToDanish(h, m)
   return {
     q: `Hvad er klokken? (${h}:${String(m).padStart(2, '0')})`,
-    answers: [...forms, ...forms.map((f) => `den er ${f}`), ...forms.map((f) => `klokken er ${f}`)],
+    answers: clockAnswers(forms),
     en: `What time is it? (${h}:${String(m).padStart(2, '0')})`,
   }
 }
@@ -172,10 +172,19 @@ function relativeDayQuestion(): StoryQuestion {
     { d: 2, da: 'er det i overmorgen', en: 'is it the day after tomorrow' },
   ])
   const answer = DAYS[(i + step.d + 7) % 7]
+  const verb = step.d < 0 ? 'var' : 'er'
+  const when = step.da.replace(/^\S+ det /, '') // "i forgårs"
+  const bare = when.replace(/^i /, '') // "forgårs"
+  const right = `${when} ${verb} det ${answer.da}`
   return {
     q: `I dag er det ${DAYS[i].da}. Hvad dag ${step.da}?`,
-    answers: [answer.da, `det ${step.d < 0 ? 'var' : 'er'} ${answer.da}`],
+    answers: [answer.da, `det ${verb} ${answer.da}`, right, `det ${verb} ${answer.da} ${when}`],
     en: `Today is ${DAYS[i].en}. What day ${step.en}?`,
+    // Common slips: the verb not second after the time word, or "forgårs" without "i".
+    almost: {
+      answers: [`${when} det ${verb} ${answer.da}`, `${bare} det ${verb} ${answer.da}`, `${bare} ${verb} det ${answer.da}`, `det ${verb} ${answer.da} ${bare}`],
+      hint: `Almost! It is "${when}" (with "i"), and when a sentence starts with a time word, the verb comes second: ${right[0].toUpperCase()}${right.slice(1)}.`,
+    },
   }
 }
 

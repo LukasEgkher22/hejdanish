@@ -26,7 +26,10 @@ function hourWord(h: number): string {
   return twelve === 1 ? 'et' : numberToDanish(twelve)
 }
 
-/** How Danes say a clock time, e.g. 15:30 → "halv fire", 8:45 → "kvart i ni". */
+/**
+ * How Danes say a clock time, e.g. 15:30 → "halv fire", 8:45 → "kvart i ni". The first form is the
+ * one shown; the others are accepted too, like "fem over halv et" next to "femogtyve i et" (12:35).
+ */
 export function timeToDanish(h: number, m: number): string[] {
   const hour = hourWord(h)
   const nextHour = hourWord(h + 1)
@@ -34,17 +37,21 @@ export function timeToDanish(h: number, m: number): string[] {
   if (m === 15) return [`kvart over ${hour}`]
   if (m === 30) return [`halv ${nextHour}`]
   if (m === 45) return [`kvart i ${nextHour}`]
+  const nearHalf = (n: number, word: 'i' | 'over') => {
+    const d = numberToDanish(n)
+    return [`${d} ${word} halv ${nextHour}`, `${d} minutter ${word} halv ${nextHour}`]
+  }
   if (m < 30) {
     const n = numberToDanish(m)
-    return [`${n} over ${hour}`, `${n} minutter over ${hour}`]
+    return [`${n} over ${hour}`, `${n} minutter over ${hour}`, ...(m >= 20 ? nearHalf(30 - m, 'i') : [])]
   }
   const n = numberToDanish(60 - m)
-  return [`${n} i ${nextHour}`, `${n} minutter i ${nextHour}`]
+  return [`${n} i ${nextHour}`, `${n} minutter i ${nextHour}`, ...(m <= 40 ? nearHalf(m - 30, 'over') : [])]
 }
 
-/** All ways of answering with a clock time: "halv fire", "klokken halv fire", "klokken er halv fire". */
-function clockAnswers(forms: string[]): string[] {
-  return [...forms, ...forms.map((f) => `klokken ${f}`), ...forms.map((f) => `klokken er ${f}`)]
+/** All ways of answering with a clock time: "halv fire", "klokken halv fire", "klokken er halv fire", "den er halv fire" … */
+export function clockAnswers(forms: string[]): string[] {
+  return forms.flatMap((f) => [f, `klokken ${f}`, `klokken er ${f}`, `den er ${f}`, `det er ${f}`])
 }
 
 function shown(h: number, m: number): string {

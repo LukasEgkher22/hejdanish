@@ -1,8 +1,9 @@
 import { Fragment, useMemo, useState } from 'react'
 import type { Unit } from '../data/types'
-import { checkAnswer, checkSentence, type CheckResult } from '../lib/check'
+import { answerInSentence, checkAnswer, checkSentence, type CheckResult } from '../lib/check'
 import { answerCard } from '../lib/deck'
 import { splitSpeaker, splitTurns } from '../lib/dialog'
+import { afterHint, letterHint } from '../lib/learn'
 import { buildSession, checkWord, expectedDanish, type Exercise } from '../lib/exercises'
 import { numberInstruction } from '../lib/numberExercises'
 import { gradeFor, review } from '../lib/srs'
@@ -70,6 +71,12 @@ function check(ex: Exercise, input: string): CheckResult {
   if (result.verdict === 'wrong' && almost && checkAnswer(input, almost.answers).verdict === 'correct') {
     return { verdict: 'almost', expected: result.expected, hint: almost.hint }
   }
+  // A short answer in a sentence ("Lars er dansker") is fine for questions without full sentences.
+  const inSentence = result.verdict === 'wrong' && ex.kind === 'question' ? answerInSentence(input, ex.q) : null
+  if (inSentence) {
+    const framed = checkAnswer(inSentence, ex.answers)
+    if (framed.verdict !== 'wrong') return framed
+  }
   return result
 }
 
@@ -133,6 +140,7 @@ export function Practice({ unit, onExit }: Props) {
   const [index, setIndex] = useState(0)
   const [input, setInput] = useState('')
   const [result, setResult] = useState<CheckResult | null>(null)
+  const [hinted, setHinted] = useState(false)
   const [synonym, setSynonym] = useState<string | undefined>()
   // A right short answer to a full-sentence question gets a second try: write it as a sentence.
   const [retrying, setRetrying] = useState<string | undefined>()
@@ -152,7 +160,7 @@ export function Practice({ unit, onExit }: Props) {
       setInput('')
       return
     }
-    const res = check(exercise, input)
+    const res = afterHint(check(exercise, input), hinted)
     if (res.retry && !retrying) {
       setRetrying(res.hint === 'Right! Now write the number in words.' ? res.hint : 'Right! Now write your answer as a full sentence.')
       setInput('')
@@ -183,6 +191,7 @@ export function Practice({ unit, onExit }: Props) {
     setIndex((i) => i + 1)
     setInput('')
     setRetrying(undefined)
+    setHinted(false)
     setResult(null)
     setShowEnglish(false)
   }
@@ -269,6 +278,9 @@ export function Practice({ unit, onExit }: Props) {
       <p className="instruction">{instructionOf(exercise)}</p>
 
       {exercise.kind === 'toDanish' && <p className="prompt">{exercise.word.en}</p>}
+      {exercise.kind === 'toDanish' && hinted && !result && (
+        <p className="learn-word" lang="da" aria-label="Hint">{letterHint(exercise.word)}</p>
+      )}
 
       {exercise.kind === 'cloze' && (
         <p className="prompt cloze" lang="da">
@@ -324,6 +336,11 @@ export function Practice({ unit, onExit }: Props) {
           <button className="primary next" onClick={submit} disabled={!input.trim()}>
             Check
           </button>
+          {exercise.kind === 'toDanish' && (
+            <button className="next" onClick={() => setHinted(true)} disabled={hinted}>
+              Hint
+            </button>
+          )}
           {exercise.kind === 'toDanish' && (
             <button className="next" onClick={giveUp}>
               I don’t know
